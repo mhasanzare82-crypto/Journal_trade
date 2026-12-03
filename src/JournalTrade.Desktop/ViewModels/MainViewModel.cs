@@ -166,7 +166,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         var symbol = NormalizeSymbol(TradeSymbol);
         var quote = FindQuote(symbol);
-        var current = quote?.Price ?? (TryParseAmount(CurrentPrice, out var enteredCurrent) ? enteredCurrent : entry);
+        if (quote is null)
+        {
+            Status = "برای این قرارداد قیمت زنده و معتبر از LBank یا BiQuote دریافت نشده است؛ معامله ذخیره نشد.";
+            return;
+        }
+
         var trade = new TradeRecord
         {
             Id = Guid.NewGuid(),
@@ -176,7 +181,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Quantity = quantity,
             Margin = ParseOptional(Margin),
             Leverage = ParseOptional(Leverage),
-            CurrentPrice = current,
+            CurrentPrice = quote.Price,
+            PriceUpdatedAt = quote.UpdatedAt,
+            PriceSource = quote.Source + " / " + quote.PriceKind,
             CreatedAt = DateTime.Now,
             Status = "باز",
             TakeProfitPrice = ParseOptional(TakeProfitPrice),
@@ -301,9 +308,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
                     foreach (var trade in OpenTrades)
                     {
                         var quote = FindQuote(trade.Symbol);
-                        if (quote is not null) { trade.CurrentPrice = quote.Price; trade.Recalculate(); }
+                        if (quote is not null)
+                        {
+                            trade.CurrentPrice = quote.Price;
+                            trade.PriceUpdatedAt = quote.UpdatedAt;
+                            trade.PriceSource = quote.Source + " / " + quote.PriceKind;
+                            trade.Recalculate();
+                        }
                     }
-                    PersistTrades();
                 }
                 Status = data.Count == 0
                     ? "دریافت قیمت از منابع ناموفق بود؛ آخرین داده معتبر حفظ شد."
@@ -317,8 +329,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private MarketQuote? FindQuote(string symbol)
     {
         var normalized = NormalizeSymbol(symbol);
-        return Quotes.Where(q => NormalizeSymbol(q.Symbol) == normalized)
-            .OrderByDescending(q => q.UpdatedAt).FirstOrDefault();
+        var now = DateTime.UtcNow;
+        return Quotes
+            .Where(q => NormalizeSymbol(q.Symbol) == normalized)
+            .Where(q => q.Status == "Live" && q.Price > 0)
+            .Where(q => now - q.UpdatedAt.ToUniversalTime() <= TimeSpan.FromSeconds(30))
+            .OrderBy(q => q.Source == "LBank Perpetual" ? 0 : 1)
+            .ThenByDescending(q => q.UpdatedAt)
+            .FirstOrDefault();
     }
 
     private static string NormalizeSymbol(string value) =>
