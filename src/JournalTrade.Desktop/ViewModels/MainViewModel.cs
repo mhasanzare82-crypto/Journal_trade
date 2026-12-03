@@ -167,6 +167,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (TryFormValue(MarginInput, out var margin) && margin >= 0 &&
             TryFormValue(Leverage, out var leverage) && leverage > 0)
             Volume = (margin * leverage).ToString("0.################", CultureInfo.InvariantCulture);
+        else Volume = "";
     }
     private void AddCurrentPriceToEntry()
     {
@@ -194,6 +195,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (key == "CLEAR") current = "";
         else if (key == "BACK") current = current.Length > 0 ? current[..^1] : "";
         else if (key == "SIGN") current = current.StartsWith("-", StringComparison.Ordinal) ? current[1..] : "-" + current;
+        else if (key == "PERCENT" && TryFormValue(current, out var percentValue)) current = (percentValue / 100m).ToString("0.################", CultureInfo.InvariantCulture);
         else if (key == ".") { if (!current.Contains('.')) current = current.Length == 0 ? "0." : current + "."; }
         else if (key.Length == 1 && char.IsDigit(key[0])) current += key;
         else return;
