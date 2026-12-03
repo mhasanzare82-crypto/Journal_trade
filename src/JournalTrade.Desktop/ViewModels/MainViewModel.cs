@@ -52,6 +52,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         BackToTradesCommand = new RelayCommand(_ => SetTradePage(false));
         SaveTradeCommand = new RelayCommand(_ => SaveTrade());
         AdjustPriceCommand = new RelayCommand(p => AdjustTradePrice(p?.ToString() ?? ""));
+        NumericKeyCommand = new RelayCommand(p => EnterNumericKey(p?.ToString() ?? ""));
+        AdjustSelectedValueCommand = new RelayCommand(p => AdjustSelectedInput(p?.ToString() ?? "1"));
+        PreviousInputCommand = new RelayCommand(_ => MoveSelectedInput(-1));
+        NextInputCommand = new RelayCommand(_ => MoveSelectedInput(1));
+        AddLivePriceCommand = new RelayCommand(_ => AddCurrentPriceToEntry());
         OpenTradeDetailsCommand = new RelayCommand(p => OpenTradeDetails(p as TradeRecord));
         CloseTradeCommand = new RelayCommand(_ => CloseSelectedTrade());
         SaveTradeNotesCommand = new RelayCommand(_ => SaveSelectedTradeNotes());
@@ -101,6 +106,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand BackToTradesCommand { get; }
     public ICommand SaveTradeCommand { get; }
     public ICommand AdjustPriceCommand { get; }
+    public ICommand NumericKeyCommand { get; }
+    public ICommand AdjustSelectedValueCommand { get; }
+    public ICommand PreviousInputCommand { get; }
+    public ICommand NextInputCommand { get; }
+    public ICommand AddLivePriceCommand { get; }
     public ICommand OpenTradeDetailsCommand { get; }
     public ICommand CloseTradeCommand { get; }
     public ICommand SaveTradeNotesCommand { get; }
@@ -114,11 +124,118 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _updatingEntryPriceFromQuote;
     private string _takeProfitPrice = "", _stopLossPrice = "", _volume = "", _entryPrice = "";
     private string _leverage = "", _entryFee = "", _exitFee = "", _fundingFees = "", _margin = "";
+    private string _marginInput = "100";
+    private string _selectedInputField = nameof(EntryPrice);
+    private decimal _selectedStepPercent = 0.1m;
+    private int _priceDecimalPlaces = 2;
+    public ObservableCollection<int> DecimalPrecisionOptions { get; } = new(Enumerable.Range(0, 6));
+    public ObservableCollection<decimal> StepPercentOptions { get; } = new(Enumerable.Range(1, 10).Select(i => i / 10m));
 
+
+    public int PriceDecimalPlaces
+    {
+        get => _priceDecimalPlaces;
+        set { _priceDecimalPlaces = Math.Clamp(value, 0, 5); OnPropertyChanged(); OnPropertyChanged(nameof(CurrentPrice)); }
+    }
+    public decimal SelectedStepPercent
+    {
+        get => _selectedStepPercent;
+        set { _selectedStepPercent = Math.Clamp(value, 0.1m, 1m); OnPropertyChanged(); }
+    }
+    public string MarginInput
+    {
+        get => _marginInput;
+        set { _marginInput = value ?? ""; OnPropertyChanged(); RecalculateVolumeFromMarginLeverage(); }
+    }
+    public string SelectedInputField
+    {
+        get => _selectedInputField;
+        set { _selectedInputField = value ?? nameof(EntryPrice); OnPropertyChanged(); OnPropertyChanged(nameof(SelectedInputLabel)); }
+    }
+    public string SelectedInputLabel => SelectedInputField switch
+    {
+        nameof(EntryPrice) => "قیمت ورود",
+        nameof(TakeProfitPrice) => "حد سود",
+        nameof(StopLossPrice) => "حد ضرر",
+        nameof(Volume) => "حجم",
+        nameof(MarginInput) => "مارجین",
+        nameof(Leverage) => "لورج",
+        _ => "قیمت ورود"
+    };
+    private void RecalculateVolumeFromMarginLeverage()
+    {
+        if (TryFormValue(MarginInput, out var margin) && margin >= 0 &&
+            TryFormValue(Leverage, out var leverage) && leverage > 0)
+            Volume = (margin * leverage).ToString("0.################", CultureInfo.InvariantCulture);
+    }
+    private void AddCurrentPriceToEntry()
+    {
+        if (_activeTradeQuote is not { Price: > 0 } quote ||
+            DateTime.UtcNow - quote.UpdatedAt.ToUniversalTime() > TimeSpan.FromSeconds(30))
+        { Status = "قیمت زنده و تازه برای این نماد در دسترس نیست."; return; }
+        EntryPrice = quote.Price.ToString("0.################", CultureInfo.InvariantCulture);
+        SelectedInputField = nameof(EntryPrice);
+    }
+    private void MoveSelectedInput(int direction)
+    {
+        string[] fields = [nameof(EntryPrice), nameof(TakeProfitPrice), nameof(StopLossPrice), nameof(Volume), nameof(MarginInput), nameof(Leverage)];
+        var index = Array.IndexOf(fields, SelectedInputField);
+        if (index < 0) index = 0;
+        SelectedInputField = fields[(index + direction + fields.Length) % fields.Length];
+    }
+    private void EnterNumericKey(string key)
+    {
+        var current = SelectedInputField switch
+        {
+            nameof(EntryPrice) => EntryPrice, nameof(TakeProfitPrice) => TakeProfitPrice,
+            nameof(StopLossPrice) => StopLossPrice, nameof(Volume) => Volume,
+            nameof(MarginInput) => MarginInput, nameof(Leverage) => Leverage, _ => ""
+        };
+        if (key == "CLEAR") current = "";
+        else if (key == "BACK") current = current.Length > 0 ? current[..^1] : "";
+        else if (key == "SIGN") current = current.StartsWith("-", StringComparison.Ordinal) ? current[1..] : "-" + current;
+        else if (key == ".") { if (!current.Contains('.')) current = current.Length == 0 ? "0." : current + "."; }
+        else if (key.Length == 1 && char.IsDigit(key[0])) current += key;
+        else return;
+        switch (SelectedInputField)
+        {
+            case nameof(EntryPrice): EntryPrice = current; break;
+            case nameof(TakeProfitPrice): TakeProfitPrice = current; break;
+            case nameof(StopLossPrice): StopLossPrice = current; break;
+            case nameof(Volume): Volume = current; break;
+            case nameof(MarginInput): MarginInput = current; break;
+            case nameof(Leverage): Leverage = current; break;
+        }
+    }
+    private void AdjustSelectedInput(string directionText)
+    {
+        if (!int.TryParse(directionText, out var direction)) return;
+        var currentText = SelectedInputField switch
+        {
+            nameof(EntryPrice) => EntryPrice, nameof(TakeProfitPrice) => TakeProfitPrice,
+            nameof(StopLossPrice) => StopLossPrice, nameof(Volume) => Volume,
+            nameof(MarginInput) => MarginInput, nameof(Leverage) => Leverage, _ => ""
+        };
+        var current = ParseOptional(currentText);
+        if (current <= 0 && SelectedInputField is nameof(TakeProfitPrice) or nameof(StopLossPrice))
+            current = ParseOptional(EntryPrice);
+        if (current <= 0) return;
+        var adjusted = current * (1m + direction * SelectedStepPercent / 100m);
+        var value = adjusted.ToString("0.################", CultureInfo.InvariantCulture);
+        switch (SelectedInputField)
+        {
+            case nameof(EntryPrice): EntryPrice = value; break;
+            case nameof(TakeProfitPrice): TakeProfitPrice = value; break;
+            case nameof(StopLossPrice): StopLossPrice = value; break;
+            case nameof(Volume): Volume = value; break;
+            case nameof(MarginInput): MarginInput = value; break;
+            case nameof(Leverage): Leverage = value; break;
+        }
+    }
     public string TakeProfitPrice { get => _takeProfitPrice; set => SetFormValue(ref _takeProfitPrice, value); }
     public string StopLossPrice { get => _stopLossPrice; set => SetFormValue(ref _stopLossPrice, value); }
     public string Volume { get => _volume; set => SetFormValue(ref _volume, value); }
-    public string Leverage { get => _leverage; set => SetFormValue(ref _leverage, value); }
+    public string Leverage { get => _leverage; set { _leverage = value ?? ""; OnPropertyChanged(); RecalculateTradeForm(); RecalculateVolumeFromMarginLeverage(); } }
     public string EntryFee { get => _entryFee; set => SetFormValue(ref _entryFee, value); }
     public string ExitFee { get => _exitFee; set => SetFormValue(ref _exitFee, value); }
     public string FundingFees { get => _fundingFees; set => SetFormValue(ref _fundingFees, value); }
@@ -138,7 +255,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     // Read-only live values. Cached/stale quotes are deliberately excluded.
     public string CurrentPrice => _activeTradeQuote is { Price: > 0 } q
-        ? q.Price.ToString("0.################", CultureInfo.InvariantCulture) : "";
+        ? q.Price.ToString("F" + PriceDecimalPlaces, CultureInfo.InvariantCulture) : "";
     public string LiveQuoteStatus => _activeTradeQuote is null
         ? "قیمت زنده این نماد در دسترس نیست"
         : $"{_activeTradeQuote.Source} | {_activeTradeQuote.PriceKind} | { _activeTradeQuote.UpdatedAt.ToLocalTime():HH:mm:ss}";
