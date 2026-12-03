@@ -496,7 +496,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Side = TradeSide,
             EntryPrice = entry,
             Quantity = quantity,
-            Margin = ParseOptional(Margin),
+            Margin = ParseOptional(MarginInput),
             Leverage = ParseOptional(Leverage),
             EntryFee = ParseOptional(EntryFee),
             ExitFee = ParseOptional(ExitFee),
@@ -564,7 +564,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _updatingEntryPriceFromQuote = true;
         _entryPrice = "";
         _updatingEntryPriceFromQuote = false;
-        _volume = ""; _leverage = ""; _entryFee = ""; _exitFee = ""; _fundingFees = "";
+        _volume = ""; _marginInput = ""; _leverage = ""; _entryFee = ""; _exitFee = ""; _fundingFees = "";
         _takeProfitPrice = ""; _stopLossPrice = "";
         _activeTradeQuote = null;
         OnPropertyChanged(nameof(EntryPrice));
