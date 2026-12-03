@@ -271,193 +271,274 @@
                         </DockPanel>
                     </Grid>
                     <Grid Visibility="{Binding IsNewTradePageVisible, Converter={StaticResource BoolToVisibility}}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <DockPanel Grid.Row="0" Margin="0,0,0,12">
-                            <Button Content="بازگشت" Command="{Binding BackToTradesCommand}"
-                                    DockPanel.Dock="Left" Padding="18,8" Background="#E2E8F0"
-                                    Foreground="#1E293B" BorderThickness="0" Cursor="Hand"/>
-                            <TextBlock Text="ثبت معامله جدید" FontSize="21" FontWeight="Bold"
-                                       Foreground="#172554" VerticalAlignment="Center"/>
-                        </DockPanel>
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
-                                      HorizontalScrollBarVisibility="Disabled">
-                            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
-                                    CornerRadius="10" Padding="12">
-                                <StackPanel>
-                                <StackPanel Margin="5,0,5,8">
-                                    <TextBlock Text="نماد دارایی" Foreground="#475569" Margin="0,0,0,5"/>
-                                    <ComboBox IsEditable="True" Text="{Binding TradeSymbol, UpdateSourceTrigger=PropertyChanged}"
-                                              ItemsSource="{Binding AssetSymbols}" Height="36" Padding="6"/>
-                                    <TextBlock Text="جهت معامله" Foreground="#475569" Margin="0,8,0,5"/>
-                                    <TextBlock Text="{Binding LiveQuoteStatus}" Foreground="#2563EB" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                    <ComboBox SelectedValue="{Binding TradeSide, UpdateSourceTrigger=PropertyChanged}"
-                                              SelectedValuePath="Content" Height="36">
-                                        <ComboBoxItem Content="خرید" IsSelected="True"/>
-                                        <ComboBoxItem Content="فروش"/>
-                                    </ComboBox>
-                                </StackPanel>
-                                <UniformGrid Columns="3">
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="قیمت حد سود" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBox Text="{Binding TakeProfitPrice, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"
-                                                         Height="34" Padding="8,5" FontSize="14" VerticalContentAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="قیمت حد ضرر" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBox Text="{Binding StopLossPrice, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"
-                                                         Height="34" Padding="8,5" FontSize="14" VerticalContentAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="درصد لیکوئید نظری" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding LiquidationPercent}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="قیمت لیکوئید نظری" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding LiquidationPrice}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="حد ضرر به دلار" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding StopLossUsd}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="حد ضرر به درصد" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding StopLossPercent}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="حد سود به دلار" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding TakeProfitUsd}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="حد سود به درصد" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding TakeProfitPercent}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="سود/زیان لحظه‌ای خالص" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding TotalPnl}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="ریسک ریوارد لحظه‌ای" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding LiveRiskReward}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="ریسک ریوارد اولیه" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding InitialRiskReward}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="ریسک ریوارد فعلی" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding CurrentRiskReward}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="حجم" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBox Text="{Binding Volume, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"
-                                                         Height="34" Padding="8,5" FontSize="14" VerticalContentAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="قیمت لحظه‌ای" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding CurrentPrice}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="قیمت ورود" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBox Text="{Binding EntryPrice, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"
-                                                         Height="34" Padding="8,5" FontSize="14" VerticalContentAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="مارجین تخمینی بر اساس قیمت بازار" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBlock Text="{Binding Margin}" FlowDirection="LeftToRight" Height="34" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel>
-                                                <TextBlock Text="اهرم" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBox Text="{Binding Leverage, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"
-                                                         Height="34" Padding="8,5" FontSize="14" VerticalContentAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                </UniformGrid>
-                                <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                    <StackPanel>
-                                        <TextBlock Text="پنل عددی سریع قیمت‌ها" FontWeight="Bold" Foreground="#1E40AF" Margin="0,0,0,8"/>
-                                        <TextBlock Text="با هر بار فشردن دکمه، مقدار قیمت انتخاب‌شده به همان درصد تغییر می‌کند. اگر حد سود یا ضرر خالی باشد، تغییر از قیمت ورود شروع می‌شود."
-                                                   TextWrapping="Wrap" Foreground="#475569" FontSize="12" Margin="0,0,0,10"/>
-                                        <UniformGrid Columns="3">
-                                            <StackPanel Margin="4">
-                                                <TextBlock Text="قیمت ورود" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                                <WrapPanel HorizontalAlignment="Center">
-                                                    <Button Content="−۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="EntryPrice|-0.1" Margin="2" Padding="8,4"/>
-                                                    <Button Content="+۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="EntryPrice|0.1" Margin="2" Padding="8,4"/>
-                                                </WrapPanel>
-                                            </StackPanel>
-                                            <StackPanel Margin="4">
-                                                <TextBlock Text="حد ضرر" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                                <WrapPanel HorizontalAlignment="Center">
-                                                    <Button Content="−۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="StopLossPrice|-0.1" Margin="2" Padding="8,4"/>
-                                                    <Button Content="+۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="StopLossPrice|0.1" Margin="2" Padding="8,4"/>
-                                                </WrapPanel>
-                                            </StackPanel>
-                                            <StackPanel Margin="4">
-                                                <TextBlock Text="حد سود" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                                <WrapPanel HorizontalAlignment="Center">
-                                                    <Button Content="−۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="TakeProfitPrice|-0.1" Margin="2" Padding="8,4"/>
-                                                    <Button Content="+۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="TakeProfitPrice|0.1" Margin="2" Padding="8,4"/>
-                                                </WrapPanel>
-                                            </StackPanel>
-                                        </UniformGrid>
-                                    </StackPanel>
-                                </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel><TextBlock Text="کارمزد ورود" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBox Text="{Binding EntryFee, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Height="34" Padding="8,5"/></StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel><TextBlock Text="کارمزد خروج تخمینی" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBox Text="{Binding ExitFee, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Height="34" Padding="8,5"/></StackPanel>
-                                        </Border>
-                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
-                                            <StackPanel><TextBlock Text="هزینه فاندینگ" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
-                                                <TextBox Text="{Binding FundingFees, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Height="34" Padding="8,5"/></StackPanel>
-                                        </Border>
-                                <Button Content="ذخیره معامله" Command="{Binding SaveTradeCommand}"
-                                        HorizontalAlignment="Left" Padding="28,11" Margin="5,14,5,2"
-                                        Background="#16A34A" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
-                                </StackPanel>
-                            </Border>
-                        </ScrollViewer>
-                    </Grid>
-                    <Grid Visibility="{Binding IsTradeDetailsVisible, Converter={StaticResource BoolToVisibility}}">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="3.15*"/><ColumnDefinition Width="1.35*"/></Grid.ColumnDefinitions>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,10">
+    <Button Content="بازگشت" Command="{Binding BackToTradesCommand}" DockPanel.Dock="Left" Padding="16,8" Background="#1E293B" Foreground="White" BorderThickness="0"/>
+    <TextBlock Text="معامله جدید" FontSize="21" FontWeight="Bold" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+  </DockPanel>
+  <ScrollViewer Grid.Row="1" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Border Background="#070D17" BorderBrush="#304563" BorderThickness="1.5" CornerRadius="12" Padding="6">
+      <UniformGrid Columns="3">
+                                    <Border Background="#101B2D" BorderBrush="#3B82F6" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="1. نام نماد" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding TradeSymbol, UpdateSourceTrigger=PropertyChanged}" Tag="TradeSymbol" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+<Border Background="#101B2D" BorderBrush="#3B82F6" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4"><StackPanel><TextBlock Text="2. اعداد اعشار" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/><ComboBox ItemsSource="{Binding DecimalPrecisionOptions}" SelectedItem="{Binding PriceDecimalPlaces}" Height="34" Background="#0B1422" Foreground="#F8FAFC"/></StackPanel></Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#22C55E" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="3. حد سود" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding TakeProfitPrice, UpdateSourceTrigger=PropertyChanged}" Tag="TakeProfitPrice" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#EF4444" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="4. حد ضرر" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding StopLossPrice, UpdateSourceTrigger=PropertyChanged}" Tag="StopLossPrice" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#334155" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="5. فاصله لیکوئید" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding LiquidationPercent}" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#22C55E" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="6. حد سود اولیه" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding TakeProfitPrice, UpdateSourceTrigger=PropertyChanged}" Tag="TakeProfitPrice" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#EF4444" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="7. حد ضرر اولیه" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding StopLossPrice, UpdateSourceTrigger=PropertyChanged}" Tag="StopLossPrice" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#A855F7" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="8. قیمت لیکوئید" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding LiquidationPrice}" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#334155" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="9. حجم" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding Volume, UpdateSourceTrigger=PropertyChanged}" Tag="Volume" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#334155" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="10. ریسک به ریوارد" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding LiveRiskReward}" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#10B981" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="11. PNL" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding TotalPnl}" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#3B82F6" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="12. قیمت ورود" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding EntryPrice, UpdateSourceTrigger=PropertyChanged}" Tag="EntryPrice" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#22C55E" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="13. حد سود اولیه" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding TakeProfitPrice, UpdateSourceTrigger=PropertyChanged}" Tag="TakeProfitPrice" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#EF4444" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="14. حد ضرر اولیه" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding StopLossPrice, UpdateSourceTrigger=PropertyChanged}" Tag="StopLossPrice" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#22C55E" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="15. حد سود لحظه‌ای" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding TakeProfitPrice, UpdateSourceTrigger=PropertyChanged}" Tag="TakeProfitPrice" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#EF4444" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="16. حد ضرر لحظه‌ای" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding StopLossPrice, UpdateSourceTrigger=PropertyChanged}" Tag="StopLossPrice" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#EF4444" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="17. Short" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding TradeSide, UpdateSourceTrigger=PropertyChanged}" Tag="TradeSide" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#334155" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="18. مارجین" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding MarginInput, UpdateSourceTrigger=PropertyChanged}" Tag="MarginInput" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#22C55E" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="19. Long" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding TradeSide, UpdateSourceTrigger=PropertyChanged}" Tag="TradeSide" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="#334155" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="20. لورج" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding Leverage, UpdateSourceTrigger=PropertyChanged}" Tag="Leverage" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="21. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="22. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="23. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="24. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="25. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="26. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="27. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="28. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="29. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                      <StackPanel>
+                                        <TextBlock Text="30. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                      </StackPanel>
+                                    </Border></UniformGrid>
+    </Border>
+  </ScrollViewer>
+  <ScrollViewer Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="8,0,0,0">
+    <StackPanel Background="#070D17">
+      <Border Background="#082C63" BorderBrush="#1677F5" BorderThickness="1.5" CornerRadius="12" Padding="12" Margin="0,0,0,8">
+        <StackPanel>
+          <TextBlock Text="{Binding TradeSymbol}" Foreground="White" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
+          <TextBlock Text="{Binding CurrentPrice}" Foreground="#19E6A0" FontSize="25" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,8"/>
+          <TextBlock Text="{Binding LiveQuoteStatus}" Foreground="#BFDBFE" FontSize="10" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+      <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1" CornerRadius="10" Padding="7" Margin="0,0,0,8">
+        <StackPanel>
+          <TextBlock Text="باکس انتخاب‌شده برای ورود عدد" Foreground="#CBD5E1" FontSize="11"/>
+          <TextBlock Text="{Binding SelectedInputLabel}" Foreground="White" FontWeight="Bold" FontSize="14" Margin="0,4,0,8"/>
+          <UniformGrid Columns="2">
+            <Button Content="−" Command="{Binding AdjustSelectedValueCommand}" CommandParameter="-1" Margin="2" Padding="8" FontSize="22" Background="#1E293B" Foreground="White"/>
+            <Button Content="+" Command="{Binding AdjustSelectedValueCommand}" CommandParameter="1" Margin="2" Padding="8" FontSize="22" Background="#1E293B" Foreground="White"/>
+          </UniformGrid>
+          <TextBlock Text="درصد تغییر گام" Foreground="#CBD5E1" Margin="0,8,0,4"/>
+          <ComboBox ItemsSource="{Binding StepPercentOptions}" SelectedItem="{Binding SelectedStepPercent}" Height="34" Background="#0B1422" Foreground="#0F172A"/>
+        </StackPanel>
+      </Border>
+      <Button Content="Add" Command="{Binding AddLivePriceCommand}" Background="#00A85A" Foreground="White" FontWeight="Bold" FontSize="18" Padding="8" Margin="0,0,0,6" BorderThickness="0"/>
+      <Button Content="Add کامل" Command="{Binding SaveTradeCommand}" Background="#6325B9" Foreground="White" FontWeight="Bold" FontSize="17" Padding="8" Margin="0,0,0,8" BorderThickness="0"/>
+      <UniformGrid Columns="2" Margin="0,0,0,8">
+        <Button Content="◀" Command="{Binding PreviousInputCommand}" Background="#1E293B" Foreground="White" FontSize="20" Padding="8" Margin="2"/>
+        <Button Content="▶" Command="{Binding NextInputCommand}" Background="#1E293B" Foreground="White" FontSize="20" Padding="8" Margin="2"/>
+      </UniformGrid>
+      <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1" CornerRadius="10" Padding="7">
+        <StackPanel>
+          <UniformGrid Columns="3">
+            <Button Content="7" Command="{Binding NumericKeyCommand}" CommandParameter="7" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="8" Command="{Binding NumericKeyCommand}" CommandParameter="8" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="9" Command="{Binding NumericKeyCommand}" CommandParameter="9" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="4" Command="{Binding NumericKeyCommand}" CommandParameter="4" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="5" Command="{Binding NumericKeyCommand}" CommandParameter="5" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="6" Command="{Binding NumericKeyCommand}" CommandParameter="6" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="1" Command="{Binding NumericKeyCommand}" CommandParameter="1" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="2" Command="{Binding NumericKeyCommand}" CommandParameter="2" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="3" Command="{Binding NumericKeyCommand}" CommandParameter="3" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="±" Command="{Binding NumericKeyCommand}" CommandParameter="SIGN" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="0" Command="{Binding NumericKeyCommand}" CommandParameter="0" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+            <Button Content="⌫" Command="{Binding NumericKeyCommand}" CommandParameter="BACK" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
+          </UniformGrid>
+          <UniformGrid Columns="2">
+            <Button Content="." Command="{Binding NumericKeyCommand}" CommandParameter="." Margin="2" Padding="9" Background="#1E293B" Foreground="White"/>
+            <Button Content="پاک‌کردن" Command="{Binding NumericKeyCommand}" CommandParameter="CLEAR" Margin="2" Padding="9" Background="#7F1D1D" Foreground="White"/>
+          </UniformGrid>
+        </StackPanel>
+      </Border>
+      <Button Content="ذخیره معامله" Command="{Binding SaveTradeCommand}" Background="#047857" Foreground="White" FontWeight="Bold" Padding="9" Margin="0,8,0,0" BorderThickness="0"/>
+    </StackPanel>
+  </ScrollViewer>
+</Grid>
+<Grid Visibility="{Binding IsTradeDetailsVisible, Converter={StaticResource BoolToVisibility}}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="20">
                                 <StackPanel>
