@@ -228,7 +228,7 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="معاملات">
+            <TabItem Header="معاملات باز">
                 <Grid Background="Transparent" Margin="0,12,0,0">
                     <Grid Visibility="{Binding IsTradesListVisible, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -382,7 +382,7 @@
                     </Grid>
                 </Grid>
             </TabItem>
-            <TabItem Header="بخش سوم">
+            <TabItem Header="تحلیل ها">
                 <Grid Background="White" Margin="0,12,0,0">
                     <TextBlock Text="محتوای این بخش در مرحله بعد اضافه می‌شود."
                                Foreground="#64748B" FontSize="16"
