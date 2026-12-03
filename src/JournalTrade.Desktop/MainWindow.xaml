@@ -9,12 +9,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
     </Window.Resources>
     <Grid Margin="22">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-
-        <TabControl Grid.Row="1" FontSize="14" Padding="8,5"
+        <TabControl FontSize="14" Padding="8,5"
                     Background="Transparent" BorderBrush="#D7E0EC">
             <TabItem Header="داشبورد">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -222,14 +217,37 @@
             <TabItem Header="معاملات باز">
                 <Grid Background="Transparent" Margin="0,12,0,0">
                     <Grid Visibility="{Binding IsTradesListVisible, Converter={StaticResource BoolToVisibility}}">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock Text="مدیریت معاملات" FontSize="22" FontWeight="Bold"
-                                       Foreground="#172554" HorizontalAlignment="Center" Margin="0,0,0,18"/>
-                            <Button Content="معامله جدید" Command="{Binding ShowNewTradeCommand}"
-                                    Padding="28,13" FontSize="16" FontWeight="SemiBold"
-                                    Background="#2563EB" Foreground="White" BorderThickness="0"
-                                    Cursor="Hand" MinWidth="180"/>
-                        </StackPanel>
+                        <DockPanel Margin="4">
+                            <Button DockPanel.Dock="Top" Content="معامله جدید" Command="{Binding ShowNewTradeCommand}"
+                                    HorizontalAlignment="Right" Padding="22,10" Margin="0,0,0,12"
+                                    Background="#2563EB" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding OpenTrades}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding DataContext.OpenTradeDetailsCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" HorizontalContentAlignment="Stretch"
+                                                    Padding="14" Margin="0,0,0,10" Background="White" BorderBrush="#D7E0EC"
+                                                    BorderThickness="1" Cursor="Hand">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Symbol}" FontSize="18" FontWeight="Bold" Foreground="#172554"/>
+                                                        <TextBlock Text="{Binding Side}" Foreground="#64748B" Margin="0,4,0,0"/>
+                                                        <TextBlock Text="{Binding EntryPrice, StringFormat=قیمت ورود: {0:N5}}" Foreground="#475569" Margin="0,4,0,0"/>
+                                                        <TextBlock Text="{Binding CurrentPrice, StringFormat=قیمت لحظه‌ای: {0:N5}}" Foreground="#475569"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                        <TextBlock Text="{Binding UnrealizedPnl, StringFormat=سود/زیان: {0:N2} USD}" FontWeight="Bold" Foreground="#2563EB"/>
+                                                        <TextBlock Text="{Binding Status}" Foreground="#64748B" HorizontalAlignment="Left" Margin="0,5,0,0"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Grid>
                     <Grid Visibility="{Binding IsNewTradePageVisible, Converter={StaticResource BoolToVisibility}}">
                         <Grid.RowDefinitions>
@@ -247,6 +265,17 @@
                                       HorizontalScrollBarVisibility="Disabled">
                             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
                                     CornerRadius="10" Padding="12">
+                                <StackPanel Margin="5,0,5,8">
+                                    <TextBlock Text="نماد دارایی" Foreground="#475569" Margin="0,0,0,5"/>
+                                    <ComboBox IsEditable="True" Text="{Binding TradeSymbol, UpdateSourceTrigger=PropertyChanged}"
+                                              ItemsSource="{Binding AssetSymbols}" Height="36" Padding="6"/>
+                                    <TextBlock Text="جهت معامله" Foreground="#475569" Margin="0,8,0,5"/>
+                                    <ComboBox SelectedValue="{Binding TradeSide, UpdateSourceTrigger=PropertyChanged}"
+                                              SelectedValuePath="Content" Height="36">
+                                        <ComboBoxItem Content="خرید" IsSelected="True"/>
+                                        <ComboBoxItem Content="فروش"/>
+                                    </ComboBox>
+                                </StackPanel>
                                 <UniformGrid Columns="3">
                                         <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
                                             <StackPanel>
@@ -368,6 +397,32 @@
                                             </StackPanel>
                                         </Border>
                                 </UniformGrid>
+                                <Button Content="ذخیره معامله" Command="{Binding SaveTradeCommand}"
+                                        HorizontalAlignment="Left" Padding="28,11" Margin="5,14,5,2"
+                                        Background="#16A34A" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+                            </Border>
+                        </ScrollViewer>
+                    </Grid>
+                    <Grid Visibility="{Binding IsTradeDetailsVisible, Converter={StaticResource BoolToVisibility}}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="20">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,18">
+                                        <Button Content="بازگشت به معاملات" Command="{Binding BackFromTradeDetailsCommand}"
+                                                DockPanel.Dock="Left" Padding="14,8" Background="#E2E8F0" BorderThickness="0"/>
+                                        <TextBlock Text="جزئیات معامله" FontSize="22" FontWeight="Bold" Foreground="#172554"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding SelectedTrade.Symbol}" FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
+                                    <TextBlock Text="{Binding SelectedTrade.Side, StringFormat=جهت: {0}}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.Status, StringFormat=وضعیت: {0}}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.EntryPrice, StringFormat=قیمت ورود: {0:N8}}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.CurrentPrice, StringFormat=قیمت لحظه‌ای: {0:N8}}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.Quantity, StringFormat=حجم: {0:N6}}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.Margin, StringFormat=مارجین: {0:N2}}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.Leverage, StringFormat=اهرم: {0:N2}}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.UnrealizedPnl, StringFormat=سود/زیان شناور: {0:N4} USD}" FontSize="18" FontWeight="Bold" Foreground="#2563EB" Margin="0,14,0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.CreatedAt, StringFormat=زمان ثبت: {0:yyyy/MM/dd HH:mm:ss}}" Foreground="#64748B" Margin="0,4"/>
+                                </StackPanel>
                             </Border>
                         </ScrollViewer>
                     </Grid>
@@ -393,6 +448,32 @@
                                Foreground="#64748B" FontSize="16"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Grid>
+            </TabItem>
+            <TabItem Header="چارت">
+                <Grid Background="White" Margin="0,12,0,0">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="چارت بازار" FontSize="22" FontWeight="Bold" Foreground="#172554" HorizontalAlignment="Center"/>
+                        <TextBlock Text="ساختار تب چارت اضافه شده است؛ انتخاب نوع نمودار و بازه زمانی در مرحله طراحی بعدی تکمیل می‌شود."
+                                   TextWrapping="Wrap" MaxWidth="560" TextAlignment="Center" Foreground="#64748B" Margin="12"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="تنظیمات">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Background="White" Margin="0,12,0,0" Padding="22">
+                        <TextBlock Text="تنظیمات برنامه" FontSize="22" FontWeight="Bold" Foreground="#172554" Margin="0,0,0,16"/>
+                        <TextBlock Text="فونت نوشته‌های برنامه" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+                        <TextBlock Text="فایل فونت TTF یا OTF دلخواه را انتخاب کنید. فونت در پوشه داده‌های برنامه نگهداری می‌شود."
+                                   Foreground="#64748B" TextWrapping="Wrap" Margin="0,8,0,12"/>
+                        <DockPanel>
+                            <Button Content="افزودن فونت" Command="{Binding AddFontCommand}" Padding="18,9"
+                                    Background="#2563EB" Foreground="White" BorderThickness="0" DockPanel.Dock="Right"/>
+                            <TextBlock Text="{Binding SelectedFontName}" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="#475569"/>
+                        </DockPanel>
+                        <TextBlock Text="فاصله دریافت قیمت بازار: حدود ۵ ثانیه (برای کاهش فشار روی APIها)"
+                                   Foreground="#64748B" Margin="0,22,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
     </Grid>
