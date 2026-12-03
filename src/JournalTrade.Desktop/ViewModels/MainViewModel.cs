@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Data;
@@ -17,6 +18,37 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _loading;
     private string _status = "در حال دریافت قیمت‌ها...";
     private string _search = "";
+
+    private string _dailyTargetUsd = "100";
+    private string _dailyActualUsd = "0";
+    private string _weeklyTargetUsd = "500";
+    private string _weeklyActualUsd = "0";
+    private string _monthlyTargetUsd = "2000";
+    private string _monthlyActualUsd = "0";
+
+    public string DailyTargetUsd { get => _dailyTargetUsd; set { _dailyTargetUsd = value; OnPropertyChanged(); OnPropertyChanged(nameof(DailyPerformancePercent)); } }
+    public string DailyActualUsd { get => _dailyActualUsd; set { _dailyActualUsd = value; OnPropertyChanged(); OnPropertyChanged(nameof(DailyPerformancePercent)); } }
+    public string WeeklyTargetUsd { get => _weeklyTargetUsd; set { _weeklyTargetUsd = value; OnPropertyChanged(); OnPropertyChanged(nameof(WeeklyPerformancePercent)); } }
+    public string WeeklyActualUsd { get => _weeklyActualUsd; set { _weeklyActualUsd = value; OnPropertyChanged(); OnPropertyChanged(nameof(WeeklyPerformancePercent)); } }
+    public string MonthlyTargetUsd { get => _monthlyTargetUsd; set { _monthlyTargetUsd = value; OnPropertyChanged(); OnPropertyChanged(nameof(MonthlyPerformancePercent)); } }
+    public string MonthlyActualUsd { get => _monthlyActualUsd; set { _monthlyActualUsd = value; OnPropertyChanged(); OnPropertyChanged(nameof(MonthlyPerformancePercent)); } }
+
+    public string DailyPerformancePercent => CalculatePerformancePercent(DailyTargetUsd, DailyActualUsd);
+    public string WeeklyPerformancePercent => CalculatePerformancePercent(WeeklyTargetUsd, WeeklyActualUsd);
+    public string MonthlyPerformancePercent => CalculatePerformancePercent(MonthlyTargetUsd, MonthlyActualUsd);
+
+    private static string CalculatePerformancePercent(string targetText, string actualText)
+    {
+        if (!TryParseAmount(targetText, out var target) || target <= 0 ||
+            !TryParseAmount(actualText, out var actual))
+            return "—";
+        return $"{actual / target * 100m:N2}٪";
+    }
+
+    private static bool TryParseAmount(string value, out decimal amount) =>
+        decimal.TryParse(value, NumberStyles.Number, CultureInfo.CurrentCulture, out amount) ||
+        decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out amount);
+
     public ObservableCollection<MarketQuote> Quotes { get; } = new();
     public ICollectionView FilteredQuotes { get; }
     public event PropertyChangedEventHandler? PropertyChanged;
