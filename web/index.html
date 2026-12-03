@@ -49,7 +49,7 @@
 </div>
 <script>
 "use strict";
-const PRICE_REFRESH_MS=5000,KEY="journalTrade.web.v1",S={trades:[],quotes:[],settings:{precision:2,interval:5},goals:{dailyTarget:100,dailyActual:0,weeklyTarget:500,weeklyActual:0,monthlyTarget:2000,monthlyActual:0},selected:null,timer:null,busy:false};
+const PRICE_REFRESH_MS=5000,KEY="journalTrade.web.v1",S={trades:[],quotes:[],settings:{precision:2,interval:5},goals:{dailyTarget:100,dailyActual:0,weeklyTarget:500,weeklyActual:0,monthlyTarget:2000,monthlyActual:0},selected:null,timer:null,busy:false,lbankSocket:null,lbankSymbols:[],lbankMeta:new Map(),lbankReconnectTimer:null,lbankHeartbeat:null,lbankReconnectDelay:2000,lbankStarted:false};
 const $=id=>document.getElementById(id),num=v=>{const x=Number(String(v??"").replace(/,/g,""));return Number.isFinite(x)?x:0},fmt=(v,d=4)=>Number.isFinite(Number(v))?Number(v).toLocaleString("en-US",{maximumFractionDigits:d}):"—",esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),norm=s=>String(s||"").toUpperCase().replace(/\.P$/,"").replace(/[\s/_-]/g,"").replace(/[^A-Z0-9]/g,""),now=()=>new Date().toISOString(),dir=s=>s==="فروش"?-1:1;
 function persist(){localStorage.setItem(KEY,JSON.stringify({version:1,trades:S.trades,quotes:S.quotes,settings:S.settings,goals:S.goals,updatedAt:now()}))}
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");if(Array.isArray(x.trades))S.trades=x.trades;if(Array.isArray(x.quotes))S.quotes=x.quotes.filter(q=>q&&q.symbol&&num(q.price)>0);S.settings=Object.assign(S.settings,x.settings||{});S.goals=Object.assign(S.goals,x.goals||{})}catch(e){console.warn(e)}}
@@ -66,7 +66,88 @@ function biquoteRows(x){if(Array.isArray(x))return x;for(const k of ["items","ti
 function lbankTimestampNs(){return (BigInt(Date.now())*1000000n).toString()}
 function lbankList(response){const data=response&&response.data;if(Array.isArray(data))return data;if(Array.isArray(data?.list))return data.list;if(Array.isArray(response?.list))return response.list;return []}
 async function lbank(path,body){const r=await fetch("https://openapi.lbank.com"+path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","ex-timestamp":lbankTimestampNs()},body:JSON.stringify(body)});if(!r.ok)throw Error("LBank HTTP "+r.status);let j;try{j=await r.json()}catch{throw Error("پاسخ LBank فرمت JSON معتبر ندارد")}if(j.code!==undefined&&String(j.code)!=="200")throw Error("LBank: "+(j.message||j.msg||("کد خطا "+j.code)));if(!j.data)throw Error("پاسخ LBank فاقد داده بازار است");return j}
-async function getLbank(){const [symbolsResponse,tickersResponse]=await Promise.all([lbank("/api/v3/market/symbols",{category:"linear"}),lbank("/api/v3/market/tickers-full",{category:"linear"})]);const instruments=lbankList(symbolsResponse),tickers=lbankList(tickersResponse);if(!instruments.length)throw Error("فهرست قراردادهای LBank خالی است");if(!tickers.length)throw Error("فهرست قیمت‌های LBank خالی است");const meta=new Map(instruments.filter(x=>x&&x.symbol&&(String(x.status||"online").toLowerCase()==="online"||Number(x.state)===1)).map(x=>[norm(x.symbol),x]));const rows=tickers.map(x=>{const symbol=x.s||x.symbol;if(!symbol)return null;const m=meta.get(norm(symbol));if(!m)return null;const mark=num(x.m??x.markPrice),last=num(x.c??x.lastPrice),price=mark>0?mark:last;if(!(price>0))return null;const timestamp=num(x.t??x.ts);return {symbol,description:m.symbolName||symbol+" Perpetual",source:"LBank Perpetual",price,priceKind:mark>0?"Mark Price":"Last Price",currency:m.quoteCoin||"USDT",updatedAt:timestamp>0?new Date(timestamp).toISOString():now(),status:"Live"}}).filter(Boolean);if(!rows.length)throw Error("هیچ قیمت معتبر و منطبق با نمادهای فعال LBank دریافت نشد");return rows}
+async function getLbank(){
+ const symbolsResponse=await lbank("/api/v3/market/symbols",{category:"linear"});
+ const instruments=lbankList(symbolsResponse);
+ if(!instruments.length)throw Error("فهرست قراردادهای LBank خالی است");
+ const active=instruments.filter(x=>x&&x.symbol&&(String(x.status||"online").toLowerCase()==="online"||Number(x.state)===1));
+ S.lbankMeta=new Map(active.map(x=>[norm(x.symbol),x]));
+ S.lbankSymbols=active.map(x=>String(x.symbol));
+ const tickersResponse=await lbank("/api/v3/market/tickers-full",{category:"linear"});
+ const tickers=lbankList(tickersResponse);
+ if(!tickers.length)throw Error("فهرست قیمت‌های اولیه LBank خالی است");
+ return tickers.map(x=>{
+  const symbol=x.s||x.symbol,m=S.lbankMeta.get(norm(symbol));
+  if(!symbol||!m)return null;
+  const last=num(x.c??x.lastPrice),mark=num(x.m??x.markPrice),price=last>0?last:mark;
+  if(!(price>0))return null;
+  const timestamp=num(x.t??x.ts);
+  return {symbol,description:m.symbolName||symbol+" Perpetual",source:"LBank Perpetual",price,priceKind:last>0?"Last Price":"Mark Price",currency:m.quoteCoin||"USDT",updatedAt:timestamp>0?new Date(timestamp).toISOString():now(),receivedAt:now(),status:"Live"};
+ }).filter(Boolean);
+}
+function updateLbankQuote(data){
+ const rows=Array.isArray(data)?data:[data];
+ const cache=new Map(S.quotes.map(q=>[q.source+"|"+norm(q.symbol),q]));
+ let changed=false;
+ rows.forEach(tick=>{
+  if(!tick||typeof tick!=="object")return;
+  const symbol=tick.s||tick.symbol||tick.pair,m=S.lbankMeta.get(norm(symbol));
+  if(!symbol||!m)return;
+  const last=num(tick.p??tick.lastPrice??tick.c),mark=num(tick.m??tick.markPrice),price=last>0?last:mark;
+  if(!(price>0))return;
+  const ts=num(tick.t??tick.ts),key="LBank Perpetual|"+norm(symbol);
+  cache.set(key,{...cache.get(key),symbol,description:m.symbolName||symbol+" Perpetual",source:"LBank Perpetual",price,priceKind:last>0?"Last Price":"Mark Price",currency:m.quoteCoin||"USDT",updatedAt:ts>0?new Date(ts).toISOString():now(),receivedAt:now(),status:"Live"});
+  changed=true;
+ });
+ if(!changed)return;
+ S.quotes=[...cache.values()].sort((a,b)=>a.symbol.localeCompare(b.symbol)||a.source.localeCompare(b.source));
+ S.trades.filter(t=>t.status==="باز").forEach(t=>{const q=quote(t.symbol);if(q){t.currentPrice=q.price;t.priceUpdatedAt=q.updatedAt;t.priceSource=q.source+" / "+q.priceKind}});
+ persist();render();
+}
+function connectLbankStream(){
+ if(!S.lbankSymbols.length)return;
+ if(S.lbankSocket&&[WebSocket.CONNECTING,WebSocket.OPEN].includes(S.lbankSocket.readyState))return;
+ let ws;
+ try{ws=new WebSocket("wss://openapi.lbank.com/wss/openapi/public")}catch(e){scheduleLbankReconnect();return}
+ S.lbankSocket=ws;
+ ws.onopen=()=>{
+  S.lbankReconnectDelay=2000;
+  const groups=[];for(let i=0;i<S.lbankSymbols.length;i+=30)groups.push(S.lbankSymbols.slice(i,i+30));
+  const tps=groups.map(pairs=>({t:"tick",ch:"linear",p:{pairs}}));
+  ws.send(JSON.stringify({op:"sub",ts:Date.now(),tid:"tick-"+Date.now(),tps}));
+  clearInterval(S.lbankHeartbeat);
+  S.lbankHeartbeat=setInterval(()=>{if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({op:"ping",ts:Date.now()}))},25000);
+  $("status").textContent="اتصال زنده LBank برقرار شد؛ منتظر جریان قیمت‌ها…";
+ };
+ ws.onmessage=event=>{
+  let msg;try{msg=JSON.parse(event.data)}catch{return}
+  if(msg.isSubResponse&&Number(msg.data?.code)!==200){$("status").textContent="خطای اشتراک LBank: "+(msg.data?.message||msg.data?.code);return}
+  if(msg.data&&typeof msg.data==="object"&&(msg.data.s||msg.data.symbol||msg.data.pair))updateLbankQuote(msg.data);
+ };
+ ws.onerror=()=>{$("status").textContent="ارتباط زنده LBank با خطا مواجه شد؛ تلاش مجدد انجام می‌شود."};
+ ws.onclose=()=>{clearInterval(S.lbankHeartbeat);S.lbankHeartbeat=null;if(S.lbankSocket===ws)S.lbankSocket=null;scheduleLbankReconnect()};
+}
+function scheduleLbankReconnect(){
+ if(S.lbankReconnectTimer)return;
+ const delay=S.lbankReconnectDelay;
+ S.lbankReconnectTimer=setTimeout(()=>{S.lbankReconnectTimer=null;connectLbankStream()},delay);
+ S.lbankReconnectDelay=Math.min(S.lbankReconnectDelay*2,30000);
+}
+async function startLbankStream(){
+ if(S.lbankStarted)return;S.lbankStarted=true;
+ try{
+  const initial=await getLbank();
+  const cache=new Map(S.quotes.map(q=>[q.source+"|"+norm(q.symbol),q]));
+  initial.forEach(q=>cache.set(q.source+"|"+norm(q.symbol),q));
+  S.quotes=[...cache.values()].sort((a,b)=>a.symbol.localeCompare(b.symbol)||a.source.localeCompare(b.source));
+  persist();render();connectLbankStream();
+ }catch(error){
+  console.error("LBank initialization failed:",error);
+  $("status").textContent="دریافت اولیه LBank ناموفق بود: "+(error.message||error);
+  S.lbankStarted=false;
+  scheduleLbankReconnect();
+ }
+}
 async function getBiQuote(){
  const activeResponse=await fetch("https://biquote.io/api/active",{headers:{"Accept":"application/json"}});
  if(!activeResponse.ok)throw Error("BiQuote active HTTP "+activeResponse.status);
@@ -100,35 +181,21 @@ async function getBiQuote(){
 async function refresh(){
  if(S.busy)return;
  S.busy=true;
- $("status").textContent="در حال به‌روزرسانی قیمت‌ها…";
  try{
-  const results=await Promise.allSettled([getLbank(),getBiQuote()]);
+  const result=await Promise.allSettled([getBiQuote()]);
   const cache=new Map(S.quotes.map(q=>[q.source+"|"+norm(q.symbol),q]));
-  results.forEach(result=>{
-   if(result.status!=="fulfilled")return;
-   result.value.forEach(q=>{
-    if(!q||!q.symbol||!(num(q.price)>0))return;
-    const key=q.source+"|"+norm(q.symbol);
-    cache.set(key,{...cache.get(key),...q,receivedAt:now()});
-   });
+  if(result[0].status==="fulfilled")result[0].value.forEach(q=>{
+   if(!q||!q.symbol||!(num(q.price)>0))return;
+   const key=q.source+"|"+norm(q.symbol);
+   cache.set(key,{...cache.get(key),...q,receivedAt:now()});
   });
   S.quotes=[...cache.values()].sort((a,b)=>a.symbol.localeCompare(b.symbol)||a.source.localeCompare(b.source));
-  S.trades.filter(t=>t.status==="باز").forEach(t=>{
-   const q=quote(t.symbol);
-   if(q){t.currentPrice=q.price;t.priceUpdatedAt=q.updatedAt;t.priceSource=q.source+" / "+q.priceKind}
-  });
-  persist();
-  render();
-  const labels=["LBank","BiQuote"];
-  const details=results.map((x,i)=>labels[i]+(x.status==="fulfilled"?" ✓":" ✕"));
-  const failed=results.filter(x=>x.status==="rejected").length;
-  $("status").textContent=S.quotes.length
-   ?S.quotes.length+" قیمت | "+details.join(" · ")+(failed?" | قیمت‌های قبلی حفظ شده‌اند":" | به‌روزرسانی هر ۵ ثانیه")
-   :"دریافت قیمت ناموفق بود؛ هنوز قیمتی برای نمایش ذخیره نشده است.";
- }catch(error){
-  console.error("Price refresh failed:",error);
-  $("status").textContent=S.quotes.length?"اتصال موقتاً برقرار نشد؛ آخرین قیمت‌های دریافت‌شده حفظ شده‌اند.":"دریافت قیمت ناموفق بود.";
- }finally{S.busy=false}
+  S.trades.filter(t=>t.status==="باز").forEach(t=>{const q=quote(t.symbol);if(q){t.currentPrice=q.price;t.priceUpdatedAt=q.updatedAt;t.priceSource=q.source+" / "+q.priceKind}});
+  persist();render();
+  const bi=result[0].status==="fulfilled"?"BiQuote ✓":"BiQuote ✕";
+  $("status").textContent=S.quotes.length?S.quotes.length+" قیمت | "+(S.lbankSocket&&S.lbankSocket.readyState===WebSocket.OPEN?"LBank زنده ✓":"LBank در حال اتصال…")+" · "+bi:"دریافت قیمت ناموفق بود؛ هنوز قیمتی برای نمایش ذخیره نشده است.";
+ }catch(error){console.error("Price refresh failed:",error);$("status").textContent="به‌روزرسانی قیمت‌ها با خطا مواجه شد."}
+ finally{S.busy=false}
 }
 function quoteAge(q){const stamp=Date.parse(q.receivedAt||q.updatedAt||"");if(!Number.isFinite(stamp))return "نامشخص";const seconds=Math.max(0,Math.floor((Date.now()-stamp)/1000));return seconds===0?"همین الان":seconds.toLocaleString("fa-IR")+" ثانیه پیش"}
 function renderQuotes(){const q=norm($("search").value),rows=S.quotes.filter(x=>!q||norm(x.symbol).includes(q)||norm(x.description).includes(q)||norm(x.source).includes(q));$("quotes").innerHTML=rows.slice(0,500).map(x=>"<tr><td><b>"+esc(x.symbol)+"</b></td><td>"+esc(x.description)+"</td><td>"+esc(x.source)+"</td><td class=num>"+fmt(x.price,8)+"</td><td>"+esc(x.currency)+"</td><td><span class='pill "+(fresh(x)&&x.status==="Live"?"live":"stale")+"'>"+esc(x.status)+"</span></td><td class=small>"+quoteAge(x)+"</td></tr>").join("")||"<tr><td colspan=7 class=empty>موردی پیدا نشد</td></tr>";$("quoteCount").textContent="نمایش "+Math.min(rows.length,500)+" از "+rows.length+" نماد"}
@@ -158,6 +225,6 @@ function lbankDrawCandles(rows){const host=$("lbankChartCanvas"),w=host.clientWi
 async function lbankLoadChart(){if(!lbankSelected)return;const cat=$("lbankCategory").value,interval=$("lbankInterval").value;$("lbankSelectedSymbol").textContent=lbankSymbolCode(lbankSelected)+" · "+(cat==="linear"?"فیوچرز":"اسپات");$("lbankChartStatus").textContent="در حال دریافت کندل‌های واقعی از LBank…";$("lbankChartCanvas").innerHTML="<div class='empty'>در حال دریافت نمودار…</div>";try{const result=await lbankPost("/api/v3/market/kline",{category:cat,symbol:lbankSelected,interval,limit:300});const rows=lbankRows(result);if(!rows.length)throw Error("داده کندل دریافت نشد");lbankDrawCandles(rows);$("lbankChartStatus").textContent=rows.length+" کندل از API رسمی LBank · بازه "+interval+" · "+new Date().toLocaleTimeString("fa-IR")}catch(e){$("lbankChartStatus").textContent="دریافت نمودار ناموفق بود: "+e.message;$("lbankChartCanvas").innerHTML="<div class='empty'>نمودار دریافت نشد. اتصال شبکه یا دسترسی مرورگر به API را بررسی کنید.</div>"}}
 function lbankSelectSymbol(symbol){lbankSelected=symbol;lbankRenderSymbols();lbankLoadChart()}
 function bindLbankChart(){$("lbankSymbolSearch").oninput=lbankRenderSymbols;$("lbankCategory").onchange=()=>{lbankSelected="";$("lbankSelectedSymbol").textContent="نمادی انتخاب نشده";$("lbankChartCanvas").innerHTML="<div class='empty'>بازار جدید را جست‌وجو و نماد را انتخاب کنید.</div>";lbankLoadSymbols()};$("lbankInterval").onchange=lbankLoadChart;$("lbankReloadChart").onclick=lbankLoadChart;document.querySelector('[data-page="lbankChart"]').addEventListener("click",()=>{if(!lbankSymbols.length)lbankLoadSymbols()});window.addEventListener("resize",()=>{if(lbankSelected)lbankLoadChart()});}
-function init(){load();bind();bindLbankChart();["daily","weekly","monthly"].forEach(k=>{["Target","Actual"].forEach(s=>$(k+s).value=S.goals[k+s]);renderGoals(k)});$("symbols").innerHTML=[...new Set(S.trades.map(t=>t.symbol))].map(s=>"<option value='"+esc(s)+"'>").join("");render();refresh();S.timer=setInterval(refresh,PRICE_REFRESH_MS);setInterval(renderQuotes,1000)}
+function init(){load();bind();bindLbankChart();["daily","weekly","monthly"].forEach(k=>{["Target","Actual"].forEach(s=>$(k+s).value=S.goals[k+s]);renderGoals(k)});$("symbols").innerHTML=[...new Set(S.trades.map(t=>t.symbol))].map(s=>"<option value='"+esc(s)+"'>").join("");render();startLbankStream();refresh();S.timer=setInterval(refresh,PRICE_REFRESH_MS);setInterval(renderQuotes,1000)}
 init();
 </script></body></html>
