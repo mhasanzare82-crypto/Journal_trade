@@ -51,7 +51,8 @@ public sealed class MarketDataService
         var metadata = symbolMetadata
             .Where(x => ReadString(x, "status").Equals("online", StringComparison.OrdinalIgnoreCase) ||
                         ReadLong(x, "state") == 1)
-            .ToDictionary(x => Normalize(ReadString(x, "symbol")), x => x, StringComparer.OrdinalIgnoreCase);
+            .GroupBy(x => Normalize(ReadString(x, "symbol")), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 
         var quotes = new List<MarketQuote>();
         foreach (var item in tickerItems)
@@ -64,15 +65,14 @@ public sealed class MarketDataService
             if (string.IsNullOrWhiteSpace(symbol) || (mark <= 0 && last <= 0))
                 continue;
 
-            metadata.TryGetValue(normalized, out var details);
+            var hasDetails = metadata.TryGetValue(normalized, out var details);
             var timestamp = ReadLong(item, "t");
             var updatedAt = timestamp > 0
                 ? DateTimeOffset.FromUnixTimeMilliseconds(timestamp).UtcDateTime
                 : DateTime.UtcNow;
 
-            var baseCoin = details is null ? "" : ReadString(details.Value, "baseCoin");
-            var quoteCoin = details is null ? "USDT" : ReadString(details.Value, "quoteCoin");
-            var displayName = details is null ? symbol : ReadString(details.Value, "symbolName");
+            var quoteCoin = hasDetails ? ReadString(details, "quoteCoin") : "USDT";
+            var displayName = hasDetails ? ReadString(details, "symbolName") : symbol;
 
             quotes.Add(new MarketQuote
             {
