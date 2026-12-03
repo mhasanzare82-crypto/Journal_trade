@@ -6,7 +6,7 @@ on:
       - 'web/**'
       - '.github/workflows/deploy-web.yml'
   push:
-    branches: [ main ]
+    branches: [ feature/web-version ]
     paths:
       - 'web/**'
       - '.github/workflows/deploy-web.yml'
