@@ -102,6 +102,9 @@ public sealed class MarketDataService
         {
             Content = JsonContent.Create(payload)
         };
+        // LBank v3 market endpoints document ex-timestamp as a request header.
+        var timestampNs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1_000_000L;
+        request.Headers.TryAddWithoutValidation("ex-timestamp", timestampNs.ToString(CultureInfo.InvariantCulture));
         using var response = await Http.SendAsync(request, ct);
         response.EnsureSuccessStatusCode();
         var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
