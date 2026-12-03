@@ -1,0 +1,41 @@
+name: Build Windows Installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [ feature/windows-market-monitor ]
+    paths:
+      - 'src/**'
+      - 'installer/**'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore src/JournalTrade.Desktop/JournalTrade.Desktop.csproj
+      - name: Build
+        run: dotnet build src/JournalTrade.Desktop/JournalTrade.Desktop.csproj -c Release --no-restore
+      - name: Publish self-contained Windows x64
+        run: dotnet publish src/JournalTrade.Desktop/JournalTrade.Desktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Create installer
+        shell: pwsh
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer/JournalTrade.iss'
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: JournalTrade-Windows-Setup
+          path: installer-output/JournalTrade-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 30
