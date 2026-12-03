@@ -46,6 +46,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ShowNewTradeCommand = new RelayCommand(_ => SetTradePage(true));
         BackToTradesCommand = new RelayCommand(_ => SetTradePage(false));
         SaveTradeCommand = new RelayCommand(_ => SaveTrade());
+        ResetTradeFormCommand = new RelayCommand(_ => { ClearTradeForm(); Status = "فرم معامله پاک شد."; });
+        SetCurrentPriceCommand = new RelayCommand(_ => SetCurrentPriceFromQuote());
         OpenTradeDetailsCommand = new RelayCommand(p => OpenTradeDetails(p as TradeRecord));
         BackFromTradeDetailsCommand = new RelayCommand(_ => SetTradeDetails(false));
         AddFontCommand = new RelayCommand(_ => AddFont());
@@ -89,6 +91,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand ShowNewTradeCommand { get; }
     public ICommand BackToTradesCommand { get; }
     public ICommand SaveTradeCommand { get; }
+    public ICommand ResetTradeFormCommand { get; }
+    public ICommand SetCurrentPriceCommand { get; }
     public ICommand OpenTradeDetailsCommand { get; }
     public ICommand BackFromTradeDetailsCommand { get; }
     public ICommand AddFontCommand { get; }
@@ -112,7 +116,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string Margin { get; set; } = "";
     public string Leverage { get; set; } = "";
 
-    public string TradeSymbol { get => _tradeSymbol; set { _tradeSymbol = value; OnPropertyChanged(); } }
+    public string TradeSymbol { get => _tradeSymbol; set { _tradeSymbol = NormalizeSymbol(value ?? ""); OnPropertyChanged(); } }
     public string TradeSide { get => _tradeSide; set { _tradeSide = value; OnPropertyChanged(); } }
     public string SelectedFontName { get => _selectedFontName; private set { _selectedFontName = value; OnPropertyChanged(); } }
     public TradeRecord? SelectedTrade { get => _selectedTrade; private set { _selectedTrade = value; OnPropertyChanged(); } }
@@ -192,8 +196,30 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void ClearTradeForm()
     {
-        TradeSymbol = ""; EntryPrice = ""; Volume = ""; Margin = ""; Leverage = "";
+        TradeSymbol = ""; TradeSide = "خرید";
+        EntryPrice = ""; Volume = ""; Margin = ""; Leverage = "";
         CurrentPrice = ""; TakeProfitPrice = ""; StopLossPrice = "";
+        LiquidationPercent = ""; LiquidationPrice = ""; StopLossUsd = ""; StopLossPercent = "";
+        TakeProfitUsd = ""; TakeProfitPercent = ""; TotalPnl = ""; LiveRiskReward = "";
+        InitialRiskReward = ""; CurrentRiskReward = "";
+        foreach (var name in new[] { nameof(EntryPrice), nameof(Volume), nameof(Margin), nameof(Leverage),
+            nameof(CurrentPrice), nameof(TakeProfitPrice), nameof(StopLossPrice), nameof(LiquidationPercent),
+            nameof(LiquidationPrice), nameof(StopLossUsd), nameof(StopLossPercent), nameof(TakeProfitUsd),
+            nameof(TakeProfitPercent), nameof(TotalPnl), nameof(LiveRiskReward), nameof(InitialRiskReward),
+            nameof(CurrentRiskReward), nameof(TradeSide) }) OnPropertyChanged(name);
+    }
+
+    private void SetCurrentPriceFromQuote()
+    {
+        var quote = FindQuote(TradeSymbol);
+        if (quote is null)
+        {
+            Status = "برای این نماد قیمت لحظه‌ای در داده‌های فعلی پیدا نشد.";
+            return;
+        }
+        CurrentPrice = quote.Price.ToString(CultureInfo.InvariantCulture);
+        OnPropertyChanged(nameof(CurrentPrice));
+        Status = $"قیمت لحظه‌ای {quote.Symbol} در فرم قرار گرفت.";
     }
 
     private void OpenTradeDetails(TradeRecord? trade)
