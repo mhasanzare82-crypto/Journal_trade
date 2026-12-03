@@ -339,8 +339,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
             .FirstOrDefault();
     }
 
-    private static string NormalizeSymbol(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
+    private static string NormalizeSymbol(string value)
+    {
+        var normalizedInput = value.Trim();
+        if (normalizedInput.EndsWith(".P", StringComparison.OrdinalIgnoreCase))
+            normalizedInput = normalizedInput[..^2];
+
+        return new(normalizedInput.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
+    }
     private static decimal ParseOptional(string value) => TryParseAmount(value, out var parsed) ? parsed : 0m;
 
     private sealed class AppSettings { public string? FontPath { get; set; } }
