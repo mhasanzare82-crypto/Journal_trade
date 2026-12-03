@@ -239,6 +239,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (!TryFormValue(referencePrice, out var reference) || reference <= 0 ||
             !TryFormValue(StopLossPrice, out var stop) || stop <= 0 ||
             !TryFormValue(TakeProfitPrice, out var target) || target <= 0) return "";
+        var isShort = TradeSide == "فروش";
+        var validStop = isShort ? stop > reference : stop < reference;
+        var validTarget = isShort ? target < reference : target > reference;
+        if (!validStop || !validTarget) return "";
         var risk = Math.Abs(reference - stop);
         var reward = Math.Abs(target - reference);
         if (risk <= 0) return "";
