@@ -19,6 +19,7 @@ public partial class App : Application
         WriteLog("--------------------------------------------------");
         WriteLog($"Application startup. OS: {Environment.OSVersion}; 64-bit OS: {Environment.Is64BitOperatingSystem}; 64-bit process: {Environment.Is64BitProcess}");
         WriteLog($"Runtime: {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}");
+        base.OnStartup(e);
 
         try
         {
@@ -28,7 +29,6 @@ public partial class App : Application
             WriteLog("MainWindow created. Showing window.");
             window.Show();
             WriteLog("MainWindow shown successfully.");
-            base.OnStartup(e);
         }
         catch (Exception ex)
         {
