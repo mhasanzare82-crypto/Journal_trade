@@ -60,11 +60,6 @@ public partial class MainWindow : Window
         {
             if (child is TextBox textBox && textBox.IsEnabled && !textBox.IsReadOnly)
                 yield return textBox;
-            else if (child is ComboBox comboBox && comboBox.IsEnabled && comboBox.IsEditable)
-            {
-                var editor = FindVisualChild<TextBox>(comboBox);
-                if (editor is not null) yield return editor;
-            }
             foreach (var nested in FindInputs(child))
                 yield return nested;
         }
