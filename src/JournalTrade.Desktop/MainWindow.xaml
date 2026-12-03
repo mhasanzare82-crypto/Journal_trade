@@ -222,6 +222,11 @@
                                     HorizontalAlignment="Right" Padding="22,10" Margin="0,0,0,12"
                                     Background="#2563EB" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <TextBlock Text="هنوز معامله بازی ثبت نشده است. برای شروع، «معامله جدید» را انتخاب کن."
+                                               Visibility="{Binding IsOpenTradesEmpty, Converter={StaticResource BoolToVisibility}}"
+                                               TextWrapping="Wrap" TextAlignment="Center" Foreground="#64748B"
+                                               Background="White" Padding="24" Margin="0,8,0,12"/>
                                 <ItemsControl ItemsSource="{Binding OpenTrades}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -252,6 +257,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
+                                </StackPanel>
                             </ScrollViewer>
                         </DockPanel>
                     </Grid>
@@ -404,6 +410,36 @@
                                             </StackPanel>
                                         </Border>
                                 </UniformGrid>
+                                <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
+                                    <StackPanel>
+                                        <TextBlock Text="پنل عددی سریع قیمت‌ها" FontWeight="Bold" Foreground="#1E40AF" Margin="0,0,0,8"/>
+                                        <TextBlock Text="با هر بار فشردن دکمه، مقدار قیمت انتخاب‌شده به همان درصد تغییر می‌کند. اگر حد سود یا ضرر خالی باشد، تغییر از قیمت ورود شروع می‌شود."
+                                                   TextWrapping="Wrap" Foreground="#475569" FontSize="12" Margin="0,0,0,10"/>
+                                        <UniformGrid Columns="3">
+                                            <StackPanel Margin="4">
+                                                <TextBlock Text="قیمت ورود" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                <WrapPanel HorizontalAlignment="Center">
+                                                    <Button Content="−۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="EntryPrice|-0.1" Margin="2" Padding="8,4"/>
+                                                    <Button Content="+۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="EntryPrice|0.1" Margin="2" Padding="8,4"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                            <StackPanel Margin="4">
+                                                <TextBlock Text="حد ضرر" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                <WrapPanel HorizontalAlignment="Center">
+                                                    <Button Content="−۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="StopLossPrice|-0.1" Margin="2" Padding="8,4"/>
+                                                    <Button Content="+۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="StopLossPrice|0.1" Margin="2" Padding="8,4"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                            <StackPanel Margin="4">
+                                                <TextBlock Text="حد سود" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                <WrapPanel HorizontalAlignment="Center">
+                                                    <Button Content="−۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="TakeProfitPrice|-0.1" Margin="2" Padding="8,4"/>
+                                                    <Button Content="+۰٫۱٪" Command="{Binding AdjustPriceCommand}" CommandParameter="TakeProfitPrice|0.1" Margin="2" Padding="8,4"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
                                         <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
                                             <StackPanel><TextBlock Text="کارمزد ورود" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
                                                 <TextBox Text="{Binding EntryFee, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Height="34" Padding="8,5"/></StackPanel>
