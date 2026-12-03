@@ -133,7 +133,7 @@ public sealed class MarketDataService
             using var activeResponse = await Http.GetAsync(BiQuoteBaseUrl + "/api/active", ct);
             activeResponse.EnsureSuccessStatusCode();
             using var activeDoc = JsonDocument.Parse(await activeResponse.Content.ReadAsStringAsync(ct));
-            catalogItems = EnumeratePayload(activeDoc.RootElement).ToList();
+            catalogItems = EnumeratePayload(activeDoc.RootElement).Select(x => x.Clone()).ToList();
         }
 
         var symbolDetails = catalogItems
