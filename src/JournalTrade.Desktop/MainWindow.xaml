@@ -391,7 +391,7 @@
                                     <Border Background="#101B2D" BorderBrush="#EF4444" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="17. Short" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBox Text="{Binding TradeSide, UpdateSourceTrigger=PropertyChanged}" Tag="TradeSide" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                        <ComboBox SelectedValue="{Binding TradeSide, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content" Height="34" Background="#0B1422" Foreground="#0F172A"><ComboBoxItem Content="خرید"/><ComboBoxItem Content="فروش"/></ComboBox>
                                       </StackPanel>
                                     </Border>
 
@@ -405,7 +405,7 @@
                                     <Border Background="#101B2D" BorderBrush="#22C55E" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="19. Long" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBox Text="{Binding TradeSide, UpdateSourceTrigger=PropertyChanged}" Tag="TradeSide" GotFocus="TradeInput_GotFocus" FlowDirection="LeftToRight" Background="#0B1422" Foreground="#F8FAFC" BorderBrush="#334B70" CaretBrush="White" Height="34" Padding="7,4" FontSize="14" VerticalContentAlignment="Center"/>
+                                        <ComboBox SelectedValue="{Binding TradeSide, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content" Height="34" Background="#0B1422" Foreground="#0F172A"><ComboBoxItem Content="خرید"/><ComboBoxItem Content="فروش"/></ComboBox>
                                       </StackPanel>
                                     </Border>
 
@@ -530,7 +530,8 @@
             <Button Content="0" Command="{Binding NumericKeyCommand}" CommandParameter="0" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
             <Button Content="⌫" Command="{Binding NumericKeyCommand}" CommandParameter="BACK" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
           </UniformGrid>
-          <UniformGrid Columns="2">
+          <UniformGrid Columns="3">
+            <Button Content="%" Command="{Binding NumericKeyCommand}" CommandParameter="PERCENT" Margin="2" Padding="9" Background="#1E293B" Foreground="White"/>
             <Button Content="." Command="{Binding NumericKeyCommand}" CommandParameter="." Margin="2" Padding="9" Background="#1E293B" Foreground="White"/>
             <Button Content="پاک‌کردن" Command="{Binding NumericKeyCommand}" CommandParameter="CLEAR" Margin="2" Padding="9" Background="#7F1D1D" Foreground="White"/>
           </UniformGrid>
