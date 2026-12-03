@@ -179,6 +179,31 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return;
         }
 
+        var isShort = TradeSide == "فروش";
+        var stop = ParseOptional(StopLossPrice);
+        var target = ParseOptional(TakeProfitPrice);
+        if (stop > 0 && (isShort ? stop <= entry : stop >= entry))
+        {
+            Status = "حد ضرر برای جهت انتخاب‌شده معتبر نیست؛ برای خرید باید پایین‌تر از ورود و برای فروش بالاتر از ورود باشد.";
+            return;
+        }
+        if (target > 0 && (isShort ? target >= entry : target <= entry))
+        {
+            Status = "حد سود برای جهت انتخاب‌شده معتبر نیست؛ برای خرید باید بالاتر از ورود و برای فروش پایین‌تر از ورود باشد.";
+            return;
+        }
+        if (new[] { EntryFee, ExitFee, FundingFees }.Any(v => TryParseAmount(v, out var fee) && fee < 0))
+        {
+            Status = "مقادیر کارمزد و فاندینگ نمی‌توانند منفی باشند.";
+            return;
+        }
+        if (!string.IsNullOrWhiteSpace(Leverage) &&
+            (!TryParseAmount(Leverage, out var leverageValue) || leverageValue <= 0))
+        {
+            Status = "اهرم باید عددی بزرگ‌تر از صفر باشد.";
+            return;
+        }
+
         var symbol = NormalizeSymbol(TradeSymbol);
         var quote = FindQuote(symbol);
         if (quote is null)
