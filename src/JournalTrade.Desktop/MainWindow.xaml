@@ -414,73 +414,73 @@
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="21. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="22. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="23. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="24. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="25. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="26. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="27. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="28. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="29. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border>
 
-                                    <Border Background="#101B2D" BorderBrush="false" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
+                                    <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1.5" CornerRadius="8" Padding="7" Margin="4">
                                       <StackPanel>
                                         <TextBlock Text="30. —" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding }" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                        <TextBlock Text="" Foreground="#E2E8F0" FontWeight="Bold" FontSize="14" Height="34" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                                       </StackPanel>
                                     </Border></UniformGrid>
     </Border>
