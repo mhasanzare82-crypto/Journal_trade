@@ -298,10 +298,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    private bool MatchesSearch(MarketQuote q) => string.IsNullOrWhiteSpace(Search) ||
-        q.Symbol.Contains(Search, StringComparison.OrdinalIgnoreCase) ||
-        q.Description.Contains(Search, StringComparison.OrdinalIgnoreCase) ||
-        q.Source.Contains(Search, StringComparison.OrdinalIgnoreCase);
+    private bool MatchesSearch(MarketQuote q)
+    {
+        if (string.IsNullOrWhiteSpace(Search)) return true;
+        var normalizedSearch = NormalizeSymbol(Search);
+        return q.Symbol.Contains(Search, StringComparison.OrdinalIgnoreCase) ||
+               (normalizedSearch.Length > 0 &&
+                NormalizeSymbol(q.Symbol).Contains(normalizedSearch, StringComparison.OrdinalIgnoreCase)) ||
+               q.Description.Contains(Search, StringComparison.OrdinalIgnoreCase) ||
+               q.Source.Contains(Search, StringComparison.OrdinalIgnoreCase);
+    }
 
     private void SetTradePage(bool show)
     {
