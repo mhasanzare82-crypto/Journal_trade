@@ -230,8 +230,23 @@ public sealed class MarketDataService
             }
         }
 
-        if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("symbol", out _))
-            yield return root;
+        if (root.ValueKind == JsonValueKind.Object)
+        {
+            if (root.TryGetProperty("symbol", out _))
+            {
+                yield return root;
+                yield break;
+            }
+
+            // BiQuote /api/latest returns a dictionary keyed by symbol:
+            // { "XAUUSD": { "symbol": "XAUUSD", ... }, ... }.
+            foreach (var property in root.EnumerateObject())
+            {
+                if (property.Value.ValueKind == JsonValueKind.Object &&
+                    property.Value.TryGetProperty("symbol", out _))
+                    yield return property.Value;
+            }
+        }
     }
 
     private static string ReadString(JsonElement element, string property)
