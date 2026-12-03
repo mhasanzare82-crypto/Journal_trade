@@ -116,6 +116,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string EntryPrice { get; set; } = "";
     public string Margin { get; set; } = "";
     public string Leverage { get; set; } = "";
+    public string EntryFee { get; set; } = "";
+    public string ExitFee { get; set; } = "";
+    public string FundingFees { get; set; } = "";
 
     public string TradeSymbol { get => _tradeSymbol; set { _tradeSymbol = value; OnPropertyChanged(); } }
     public string TradeSide { get => _tradeSide; set { _tradeSide = value; OnPropertyChanged(); } }
@@ -191,6 +194,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Quantity = quantity,
             Margin = ParseOptional(Margin),
             Leverage = ParseOptional(Leverage),
+            EntryFee = ParseOptional(EntryFee),
+            ExitFee = ParseOptional(ExitFee),
+            FundingFees = ParseOptional(FundingFees),
             CurrentPrice = quote.Price,
             PriceUpdatedAt = quote.UpdatedAt,
             PriceSource = quote.Source + " / " + quote.PriceKind,
@@ -210,6 +216,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void ClearTradeForm()
     {
         TradeSymbol = ""; EntryPrice = ""; Volume = ""; Margin = ""; Leverage = "";
+        EntryFee = ""; ExitFee = ""; FundingFees = "";
         CurrentPrice = ""; TakeProfitPrice = ""; StopLossPrice = "";
     }
 
