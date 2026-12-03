@@ -49,6 +49,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         OpenTradeDetailsCommand = new RelayCommand(p => OpenTradeDetails(p as TradeRecord));
         CloseTradeCommand = new RelayCommand(_ => CloseSelectedTrade());
         SaveTradeNotesCommand = new RelayCommand(_ => SaveSelectedTradeNotes());
+        AddTradeAttachmentCommand = new RelayCommand(_ => AddTradeAttachment());
         BackFromTradeDetailsCommand = new RelayCommand(_ => SetTradeDetails(false));
         AddFontCommand = new RelayCommand(_ => AddFont());
         _timer.Tick += async (_, _) => await RefreshAsync();
@@ -95,6 +96,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand OpenTradeDetailsCommand { get; }
     public ICommand CloseTradeCommand { get; }
     public ICommand SaveTradeNotesCommand { get; }
+    public ICommand AddTradeAttachmentCommand { get; }
     public ICommand BackFromTradeDetailsCommand { get; }
     public ICommand AddFontCommand { get; }
     public ICommand RefreshCommand { get; }
@@ -267,6 +269,39 @@ public sealed class MainViewModel : INotifyPropertyChanged
         SelectedTrade.Notes = DetailNotes;
         PersistTrades();
         Status = "اشتباهات، تجربیات و یادداشت‌های معامله ذخیره شد.";
+    }
+
+    private void AddTradeAttachment()
+    {
+        if (SelectedTrade is null) return;
+        var dialog = new OpenFileDialog { Title = "انتخاب فایل‌های مربوط به معامله", Multiselect = true,
+            Filter = "All files (*.*)|*.*" };
+        if (dialog.ShowDialog() != true) return;
+        try
+        {
+            var folder = Path.Combine(_dataDirectory, "TradeAttachments", SelectedTrade.Id.ToString("N"));
+            Directory.CreateDirectory(folder);
+            var saved = new List<string>();
+            foreach (var source in dialog.FileNames)
+            {
+                var destination = Path.Combine(folder, Path.GetFileName(source));
+                var stem = Path.GetFileNameWithoutExtension(destination);
+                var extension = Path.GetExtension(destination);
+                var index = 1;
+                while (File.Exists(destination))
+                    destination = Path.Combine(folder, $"{stem}_{index++}{extension}");
+                File.Copy(source, destination);
+                saved.Add(destination);
+            }
+            var existing = string.IsNullOrWhiteSpace(SelectedTrade.Attachments)
+                ? new List<string>() : SelectedTrade.Attachments.Split(Environment.NewLine).ToList();
+            existing.AddRange(saved);
+            SelectedTrade.Attachments = string.Join(Environment.NewLine, existing);
+            PersistTrades();
+            OnPropertyChanged(nameof(SelectedTrade));
+            Status = $"{saved.Count} فایل به معامله پیوست شد.";
+        }
+        catch (Exception ex) { Status = "افزودن فایل ناموفق بود: " + ex.Message; }
     }
 
     private void AddFont()
