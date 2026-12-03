@@ -15,9 +15,10 @@ on:
 permissions:
   contents: read
 
+# Queue Pages deployments so two runs cannot cancel or overtake each other.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate:
@@ -34,16 +35,13 @@ jobs:
       - name: Verify static entry point
         run: test -s web/index.html
 
-  deploy:
+  upload:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/feature/web-version'
     needs: validate
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,6 +53,19 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: web
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/feature/web-version'
+    needs: upload
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
