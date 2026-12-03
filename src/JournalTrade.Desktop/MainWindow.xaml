@@ -4,7 +4,10 @@
         Title="Journal Trade | Market Monitor"
         Height="720" Width="1120" MinHeight="520" MinWidth="800"
         Background="#F4F7FB" FlowDirection="RightToLeft"
-        WindowStartupLocation="CenterScreen">\n    <Window.Resources>\n        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>\n    </Window.Resources>
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </Window.Resources>
     <Grid Margin="22">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
