@@ -234,11 +234,11 @@
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding Symbol}" FontSize="18" FontWeight="Bold" Foreground="#172554"/>
                                                         <TextBlock Text="{Binding Side}" Foreground="#64748B" Margin="0,4,0,0"/>
-                                                        <TextBlock Text="{Binding EntryPrice, StringFormat=قیمت ورود: {0:N5}}" Foreground="#475569" Margin="0,4,0,0"/>
-                                                        <TextBlock Text="{Binding CurrentPrice, StringFormat=قیمت لحظه‌ای: {0:N5}}" Foreground="#475569"/>
+                                                        <TextBlock Text="{Binding EntryPrice, StringFormat='قیمت ورود: {0:N5}'}" Foreground="#475569" Margin="0,4,0,0"/>
+                                                        <TextBlock Text="{Binding CurrentPrice, StringFormat='قیمت لحظه‌ای: {0:N5}'}" Foreground="#475569"/>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                                        <TextBlock Text="{Binding UnrealizedPnl, StringFormat=سود/زیان: {0:N2} USD}" FontWeight="Bold" Foreground="#2563EB"/>
+                                                        <TextBlock Text="{Binding UnrealizedPnl, StringFormat='سود/زیان: {0:N2}' USD}" FontWeight="Bold" Foreground="#2563EB"/>
                                                         <TextBlock Text="{Binding Status}" Foreground="#64748B" HorizontalAlignment="Left" Margin="0,5,0,0"/>
                                                     </StackPanel>
                                                 </Grid>
@@ -415,13 +415,13 @@
                                     <TextBlock Text="{Binding SelectedTrade.Symbol}" FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
                                     <TextBlock Text="{Binding SelectedTrade.Side, StringFormat=جهت: {0}}" Margin="0,4"/>
                                     <TextBlock Text="{Binding SelectedTrade.Status, StringFormat=وضعیت: {0}}" Margin="0,4"/>
-                                    <TextBlock Text="{Binding SelectedTrade.EntryPrice, StringFormat=قیمت ورود: {0:N8}}" Margin="0,4"/>
-                                    <TextBlock Text="{Binding SelectedTrade.CurrentPrice, StringFormat=قیمت لحظه‌ای: {0:N8}}" Margin="0,4"/>
-                                    <TextBlock Text="{Binding SelectedTrade.Quantity, StringFormat=حجم: {0:N6}}" Margin="0,4"/>
-                                    <TextBlock Text="{Binding SelectedTrade.Margin, StringFormat=مارجین: {0:N2}}" Margin="0,4"/>
-                                    <TextBlock Text="{Binding SelectedTrade.Leverage, StringFormat=اهرم: {0:N2}}" Margin="0,4"/>
-                                    <TextBlock Text="{Binding SelectedTrade.UnrealizedPnl, StringFormat=سود/زیان شناور: {0:N4} USD}" FontSize="18" FontWeight="Bold" Foreground="#2563EB" Margin="0,14,0,4"/>
-                                    <TextBlock Text="{Binding SelectedTrade.CreatedAt, StringFormat=زمان ثبت: {0:yyyy/MM/dd HH:mm:ss}}" Foreground="#64748B" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.EntryPrice, StringFormat='قیمت ورود: {0:N8}'}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.CurrentPrice, StringFormat='قیمت لحظه‌ای: {0:N8}'}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.Quantity, StringFormat='حجم: {0:N6}'}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.Margin, StringFormat='مارجین: {0:N2}'}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.Leverage, StringFormat='اهرم: {0:N2}'}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.UnrealizedPnl, StringFormat='سود/زیان شناور: {0:N4}' USD}" FontSize="18" FontWeight="Bold" Foreground="#2563EB" Margin="0,14,0,4"/>
+                                    <TextBlock Text="{Binding SelectedTrade.CreatedAt, StringFormat='زمان ثبت: {0:yyyy/MM/dd HH:mm:ss}'}" Foreground="#64748B" Margin="0,4"/>
                                 </StackPanel>
                             </Border>
                         </ScrollViewer>
