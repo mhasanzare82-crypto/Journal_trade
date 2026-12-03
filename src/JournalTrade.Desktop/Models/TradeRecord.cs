@@ -44,6 +44,7 @@ public sealed class TradeRecord : INotifyPropertyChanged
     }
 
     public decimal TotalPnl => UnrealizedPnl;
+    public decimal NetUnrealizedPnl => UnrealizedPnl - EntryFee - ExitFee - FundingFees;
 
     // Linear-contract calculations. Quantity is interpreted as base-asset units.
     // These values are not valid for inverse contracts or contracts with a non-unit multiplier.
