@@ -51,6 +51,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ShowNewTradeCommand = new RelayCommand(_ => SetTradePage(true));
         BackToTradesCommand = new RelayCommand(_ => SetTradePage(false));
         SaveTradeCommand = new RelayCommand(_ => SaveTrade());
+        AdjustPriceCommand = new RelayCommand(p => AdjustTradePrice(p?.ToString() ?? ""));
         OpenTradeDetailsCommand = new RelayCommand(p => OpenTradeDetails(p as TradeRecord));
         CloseTradeCommand = new RelayCommand(_ => CloseSelectedTrade());
         SaveTradeNotesCommand = new RelayCommand(_ => SaveSelectedTradeNotes());
@@ -99,6 +100,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand ShowNewTradeCommand { get; }
     public ICommand BackToTradesCommand { get; }
     public ICommand SaveTradeCommand { get; }
+    public ICommand AdjustPriceCommand { get; }
     public ICommand OpenTradeDetailsCommand { get; }
     public ICommand CloseTradeCommand { get; }
     public ICommand SaveTradeNotesCommand { get; }
@@ -244,6 +246,46 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Status = $"معامله {symbol} با موفقیت ذخیره شد.";
         SetTradePage(false);
         ClearTradeForm();
+    }
+
+    private void AdjustTradePrice(string parameter)
+    {
+        var parts = parameter.Split('|');
+        if (parts.Length != 2 ||
+            !decimal.TryParse(parts[1], NumberStyles.Number, CultureInfo.InvariantCulture, out var percent))
+            return;
+
+        var field = parts[0];
+        var currentText = field switch
+        {
+            nameof(EntryPrice) => EntryPrice,
+            nameof(StopLossPrice) => StopLossPrice,
+            nameof(TakeProfitPrice) => TakeProfitPrice,
+            _ => ""
+        };
+
+        var current = ParseOptional(currentText);
+        if (current <= 0 && field != nameof(EntryPrice))
+            current = ParseOptional(EntryPrice);
+        if (current <= 0) return;
+
+        var adjusted = current * (1m + percent / 100m);
+        var value = adjusted.ToString("0.################", CultureInfo.InvariantCulture);
+        switch (field)
+        {
+            case nameof(EntryPrice):
+                EntryPrice = value;
+                OnPropertyChanged(nameof(EntryPrice));
+                break;
+            case nameof(StopLossPrice):
+                StopLossPrice = value;
+                OnPropertyChanged(nameof(StopLossPrice));
+                break;
+            case nameof(TakeProfitPrice):
+                TakeProfitPrice = value;
+                OnPropertyChanged(nameof(TakeProfitPrice));
+                break;
+        }
     }
 
     private void ClearTradeForm()
