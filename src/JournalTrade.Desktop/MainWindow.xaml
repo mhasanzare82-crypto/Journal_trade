@@ -14,18 +14,6 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,18">
-            <StackPanel>
-                <TextBlock Text="Journal Trade" FontSize="27" FontWeight="Bold" Foreground="#172554"/>
-                <TextBlock Text="نمایش قیمت بازار از LBank و BiQuote" FontSize="13"
-                           Foreground="#64748B" Margin="0,4,0,0"/>
-            </StackPanel>
-            <Button Content="به‌روزرسانی" Command="{Binding RefreshCommand}"
-                    DockPanel.Dock="Left" Padding="20,10" Background="#2563EB"
-                    Foreground="White" BorderThickness="0" FontWeight="SemiBold"
-                    Cursor="Hand"/>
-        </DockPanel>
-
         <TabControl Grid.Row="1" FontSize="14" Padding="8,5"
                     Background="Transparent" BorderBrush="#D7E0EC">
             <TabItem Header="داشبورد">
