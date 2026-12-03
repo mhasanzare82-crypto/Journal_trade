@@ -117,6 +117,80 @@
                                         </StackPanel>
                                     </Border>
                                 </UniformGrid>
+                                <TextBlock Text="شاخص‌های تکمیلی حساب" FontSize="16" FontWeight="SemiBold"
+                                           Foreground="#1E293B" Margin="0,16,0,10"/>
+                                <UniformGrid Columns="3">
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="0,0,6,8">
+                                        <StackPanel>
+                                            <TextBlock Text="بالانس فعلی حساب" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="3,0,3,8">
+                                        <StackPanel>
+                                            <TextBlock Text="PNL تحقق‌یافته" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="6,0,0,8">
+                                        <StackPanel>
+                                            <TextBlock Text="کل سود" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="0,0,6,8">
+                                        <StackPanel>
+                                            <TextBlock Text="کل ضرر" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="3,0,3,8">
+                                        <StackPanel>
+                                            <TextBlock Text="تعداد کل معاملات" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="6,0,0,8">
+                                        <StackPanel>
+                                            <TextBlock Text="تعداد معاملات سودده" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="0,0,6,8">
+                                        <StackPanel>
+                                            <TextBlock Text="تعداد معاملات ضررده" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="3,0,3,8">
+                                        <StackPanel>
+                                            <TextBlock Text="سرمایه اولیه" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="6,0,0,8">
+                                        <StackPanel>
+                                            <TextBlock Text="بالانس" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="0,0,6,8">
+                                        <StackPanel>
+                                            <TextBlock Text="میانگین R به R" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="پس از ثبت معاملات محاسبه می‌شود" Foreground="#94A3B8" FontSize="12"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
                             </StackPanel>
                         </Border>
                         <Border Background="White" CornerRadius="10" Padding="14"
