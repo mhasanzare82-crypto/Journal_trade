@@ -117,7 +117,13 @@ public sealed class TradeRecord : INotifyPropertyChanged
     public DateTime PriceUpdatedAt
     {
         get => _priceUpdatedAt;
-        set { _priceUpdatedAt = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsQuoteFresh)); }
+        set
+        {
+            _priceUpdatedAt = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsQuoteFresh));
+            OnPropertyChanged(nameof(QuoteStatus));
+        }
     }
 
     public string PriceSource
@@ -129,6 +135,16 @@ public sealed class TradeRecord : INotifyPropertyChanged
     public bool IsQuoteFresh =>
         PriceUpdatedAt != default &&
         DateTime.UtcNow - PriceUpdatedAt.ToUniversalTime() <= TimeSpan.FromSeconds(30);
+
+    public string QuoteStatus => IsQuoteFresh
+        ? "قیمت بازار تازه است"
+        : "هشدار: قیمت بازار قدیمی یا ناموجود است";
+
+    public void NotifyQuoteFreshness()
+    {
+        OnPropertyChanged(nameof(IsQuoteFresh));
+        OnPropertyChanged(nameof(QuoteStatus));
+    }
 
     public decimal TakeProfitPrice { get; set; }
     public decimal StopLossPrice { get; set; }
