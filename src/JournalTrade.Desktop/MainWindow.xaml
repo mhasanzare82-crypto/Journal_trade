@@ -31,25 +31,46 @@
                         <TextBlock Text="اهداف عملکردی" FontSize="22" FontWeight="Bold"
                                    Foreground="#172554" Margin="0,0,0,14"/>
                         <UniformGrid Columns="3" Margin="0,0,0,18">
-                            <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,8,0"
+                            <Border Background="White" CornerRadius="10" Padding="14" Margin="0,0,8,0"
                                     BorderBrush="#E2E8F0" BorderThickness="1">
                                 <StackPanel>
-                                    <TextBlock Text="اهداف روزانه" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
-                                    <TextBlock Text="اهداف و عملکرد امروز" FontSize="12" Foreground="#64748B" Margin="0,6,0,0"/>
+                                    <TextBlock Text="اهداف روزانه" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,10"/>
+                                    <TextBlock Text="هدف دلاری ($)" Foreground="#64748B" FontSize="12"/>
+                                    <TextBox Text="{Binding DailyTargetUsd, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Margin="0,3,0,8" Padding="7,5"/>
+                                    <TextBlock Text="عملکرد دلاری ($)" Foreground="#64748B" FontSize="12"/>
+                                    <TextBox Text="{Binding DailyActualUsd, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Margin="0,3,0,8" Padding="7,5"/>
+                                    <DockPanel>
+                                        <TextBlock Text="عملکرد درصدی" Foreground="#64748B" FontSize="12"/>
+                                        <TextBlock Text="{Binding DailyPerformancePercent}" DockPanel.Dock="Left" Foreground="#2563EB" FontWeight="Bold" FlowDirection="LeftToRight"/>
+                                    </DockPanel>
                                 </StackPanel>
                             </Border>
-                            <Border Background="White" CornerRadius="10" Padding="16" Margin="4,0"
+                            <Border Background="White" CornerRadius="10" Padding="14" Margin="4,0"
                                     BorderBrush="#E2E8F0" BorderThickness="1">
                                 <StackPanel>
-                                    <TextBlock Text="اهداف هفتگی" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
-                                    <TextBlock Text="اهداف و عملکرد این هفته" FontSize="12" Foreground="#64748B" Margin="0,6,0,0"/>
+                                    <TextBlock Text="اهداف هفتگی" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,10"/>
+                                    <TextBlock Text="هدف دلاری ($)" Foreground="#64748B" FontSize="12"/>
+                                    <TextBox Text="{Binding WeeklyTargetUsd, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Margin="0,3,0,8" Padding="7,5"/>
+                                    <TextBlock Text="عملکرد دلاری ($)" Foreground="#64748B" FontSize="12"/>
+                                    <TextBox Text="{Binding WeeklyActualUsd, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Margin="0,3,0,8" Padding="7,5"/>
+                                    <DockPanel>
+                                        <TextBlock Text="عملکرد درصدی" Foreground="#64748B" FontSize="12"/>
+                                        <TextBlock Text="{Binding WeeklyPerformancePercent}" DockPanel.Dock="Left" Foreground="#2563EB" FontWeight="Bold" FlowDirection="LeftToRight"/>
+                                    </DockPanel>
                                 </StackPanel>
                             </Border>
-                            <Border Background="White" CornerRadius="10" Padding="16" Margin="8,0,0,0"
+                            <Border Background="White" CornerRadius="10" Padding="14" Margin="8,0,0,0"
                                     BorderBrush="#E2E8F0" BorderThickness="1">
                                 <StackPanel>
-                                    <TextBlock Text="اهداف ماهانه" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
-                                    <TextBlock Text="اهداف و عملکرد این ماه" FontSize="12" Foreground="#64748B" Margin="0,6,0,0"/>
+                                    <TextBlock Text="اهداف ماهانه" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,10"/>
+                                    <TextBlock Text="هدف دلاری ($)" Foreground="#64748B" FontSize="12"/>
+                                    <TextBox Text="{Binding MonthlyTargetUsd, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Margin="0,3,0,8" Padding="7,5"/>
+                                    <TextBlock Text="عملکرد دلاری ($)" Foreground="#64748B" FontSize="12"/>
+                                    <TextBox Text="{Binding MonthlyActualUsd, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Margin="0,3,0,8" Padding="7,5"/>
+                                    <DockPanel>
+                                        <TextBlock Text="عملکرد درصدی" Foreground="#64748B" FontSize="12"/>
+                                        <TextBlock Text="{Binding MonthlyPerformancePercent}" DockPanel.Dock="Left" Foreground="#2563EB" FontWeight="Bold" FlowDirection="LeftToRight"/>
+                                    </DockPanel>
                                 </StackPanel>
                             </Border>
                         </UniformGrid>
