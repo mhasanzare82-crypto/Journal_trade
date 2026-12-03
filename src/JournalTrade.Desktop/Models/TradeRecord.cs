@@ -45,6 +45,43 @@ public sealed class TradeRecord : INotifyPropertyChanged
 
     public decimal TotalPnl => UnrealizedPnl;
 
+    // Linear-contract calculations. Quantity is interpreted as base-asset units.
+    // These values are not valid for inverse contracts or contracts with a non-unit multiplier.
+    public decimal PositionNotional => EntryPrice > 0 && Quantity > 0 ? EntryPrice * Quantity : 0m;
+    public decimal EstimatedInitialMargin =>
+        Leverage > 0 ? PositionNotional / Leverage : Margin;
+
+    public decimal? StopLossRisk
+    {
+        get
+        {
+            if (EntryPrice <= 0 || Quantity <= 0 || StopLossPrice <= 0) return null;
+            var validStop = Side == "فروش" ? StopLossPrice > EntryPrice : StopLossPrice < EntryPrice;
+            return validStop ? Math.Abs(EntryPrice - StopLossPrice) * Quantity : null;
+        }
+    }
+
+    public decimal? TakeProfitReward
+    {
+        get
+        {
+            if (EntryPrice <= 0 || Quantity <= 0 || TakeProfitPrice <= 0) return null;
+            var validTarget = Side == "فروش" ? TakeProfitPrice < EntryPrice : TakeProfitPrice > EntryPrice;
+            return validTarget ? Math.Abs(TakeProfitPrice - EntryPrice) * Quantity : null;
+        }
+    }
+
+    public decimal? InitialRiskReward =>
+        StopLossRisk is > 0 && TakeProfitReward.HasValue
+            ? TakeProfitReward.Value / StopLossRisk.Value
+            : null;
+
+    public decimal? StopLossPnl =>
+        StopLossRisk.HasValue ? -StopLossRisk.Value : null;
+
+    public decimal? TakeProfitPnl =>
+        TakeProfitReward;
+
     public DateTime PriceUpdatedAt
     {
         get => _priceUpdatedAt;
@@ -78,6 +115,13 @@ public sealed class TradeRecord : INotifyPropertyChanged
 
         var direction = Side == "فروش" ? -1m : 1m;
         UnrealizedPnl = (CurrentPrice - EntryPrice) * Quantity * direction;
+        OnPropertyChanged(nameof(PositionNotional));
+        OnPropertyChanged(nameof(EstimatedInitialMargin));
+        OnPropertyChanged(nameof(StopLossRisk));
+        OnPropertyChanged(nameof(TakeProfitReward));
+        OnPropertyChanged(nameof(InitialRiskReward));
+        OnPropertyChanged(nameof(StopLossPnl));
+        OnPropertyChanged(nameof(TakeProfitPnl));
     }
 
     public void Close(decimal exitPrice, DateTime closedAt, string reason)
