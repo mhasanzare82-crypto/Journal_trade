@@ -516,6 +516,7 @@
       </UniformGrid>
       <Border Background="#101B2D" BorderBrush="#334B70" BorderThickness="1" CornerRadius="10" Padding="7">
         <StackPanel>
+          <TextBlock Text="صفحه‌کلید عددی" Foreground="#CBD5E1" FontWeight="SemiBold" Margin="0,8,0,4"/>
           <UniformGrid Columns="3">
             <Button Content="7" Command="{Binding NumericKeyCommand}" CommandParameter="7" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
             <Button Content="8" Command="{Binding NumericKeyCommand}" CommandParameter="8" Margin="2" Padding="10" Background="#1E293B" Foreground="White"/>
