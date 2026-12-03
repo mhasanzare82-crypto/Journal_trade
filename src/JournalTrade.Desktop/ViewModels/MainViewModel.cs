@@ -20,6 +20,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly string _dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "JournalTrade");
     private readonly string _tradesFile;
     private readonly string _settingsFile;
+    private readonly string _quotesFile;
     private bool _loading;
     private string _status = "در حال دریافت قیمت‌ها...";
     private string _search = "";
@@ -38,10 +39,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Directory.CreateDirectory(_dataDirectory);
         _tradesFile = Path.Combine(_dataDirectory, "trades.json");
         _settingsFile = Path.Combine(_dataDirectory, "settings.json");
-        LoadTrades();
-        LoadSettings();
+        _quotesFile = Path.Combine(_dataDirectory, "market-quotes.json");
 
         FilteredQuotes = new ObservableCollection<MarketQuote>();
+        OpenTrades.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsOpenTradesEmpty));
+
+        LoadTrades();
+        LoadSettings();
+        LoadQuotes();
         RefreshCommand = new RelayCommand(async _ => await RefreshAsync(), _ => !_loading);
         ShowNewTradeCommand = new RelayCommand(_ => SetTradePage(true));
         BackToTradesCommand = new RelayCommand(_ => SetTradePage(false));
@@ -61,6 +66,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<MarketQuote> FilteredQuotes { get; }
     public ObservableCollection<TradeRecord> OpenTrades { get; } = new();
     public ObservableCollection<TradeRecord> ClosedTrades { get; } = new();
+    public bool IsOpenTradesEmpty => OpenTrades.Count == 0;
     public ObservableCollection<string> AssetSymbols { get; } = new();
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -389,6 +395,49 @@ public sealed class MainViewModel : INotifyPropertyChanged
         catch (Exception ex) { Status = "ذخیره تنظیمات فونت ناموفق بود: " + ex.Message; }
     }
 
+    private void LoadQuotes()
+    {
+        try
+        {
+            if (!File.Exists(_quotesFile)) return;
+            var cached = JsonSerializer.Deserialize<List<MarketQuote>>(File.ReadAllText(_quotesFile)) ?? [];
+            Quotes.Clear();
+            FilteredQuotes.Clear();
+            AssetSymbols.Clear();
+
+            foreach (var quote in cached)
+            {
+                quote.Status = "Cached — stale";
+                Quotes.Add(quote);
+                if (MatchesSearch(quote)) FilteredQuotes.Add(quote);
+            }
+
+            foreach (var symbol in Quotes.Select(q => q.Symbol)
+                         .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s => s))
+                AssetSymbols.Add(symbol);
+
+            if (cached.Count > 0)
+                Status = $"{cached.Count:N0} قیمت ذخیره‌شده بارگذاری شد؛ برای استفاده معاملاتی باید قیمت زنده تازه‌سازی شود.";
+        }
+        catch (Exception ex)
+        {
+            Status = "بازیابی حافظه قیمت‌ها ناموفق بود: " + ex.Message;
+        }
+    }
+
+    private void PersistQuotes()
+    {
+        try
+        {
+            File.WriteAllText(_quotesFile, JsonSerializer.Serialize(
+                Quotes.ToList(), new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch (Exception ex)
+        {
+            Status = "ذخیره حافظه قیمت‌ها ناموفق بود: " + ex.Message;
+        }
+    }
+
     private void LoadTrades()
     {
         try
@@ -424,6 +473,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                     AssetSymbols.Clear();
                     foreach (var symbol in Quotes.Select(q => q.Symbol).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s => s))
                         AssetSymbols.Add(symbol);
+                    PersistQuotes();
                     Search = Search;
                     foreach (var trade in OpenTrades)
                     {
