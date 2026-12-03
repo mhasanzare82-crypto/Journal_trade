@@ -135,7 +135,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public int PriceDecimalPlaces
     {
         get => _priceDecimalPlaces;
-        set { _priceDecimalPlaces = Math.Clamp(value, 0, 5); OnPropertyChanged(); OnPropertyChanged(nameof(CurrentPrice)); }
+        set { _priceDecimalPlaces = Math.Clamp(value, 0, 5); OnPropertyChanged(); OnPropertyChanged(nameof(CurrentPrice)); OnPropertyChanged(nameof(LiquidationPrice)); }
     }
     public decimal SelectedStepPercent
     {
@@ -275,7 +275,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 !TryFormValue(Leverage, out var lev) || lev <= 1) return "";
             var factor = 1m / lev;
             var price = TradeSide == "فروش" ? entry * (1m + factor) : entry * (1m - factor);
-            return price.ToString("0.################", CultureInfo.InvariantCulture);
+            return price.ToString("F" + PriceDecimalPlaces, CultureInfo.InvariantCulture);
         }
     }
     public string StopLossUsd => CalculateLiveLevelPnl(StopLossPrice);
