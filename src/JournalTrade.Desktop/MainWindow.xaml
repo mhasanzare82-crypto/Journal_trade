@@ -480,6 +480,24 @@
                     </Grid>
                 </Grid>
             </TabItem>
+            <TabItem Header="تاریخچه معاملات">
+                <Grid Background="White" Margin="0,12,0,0">
+                    <DataGrid ItemsSource="{Binding ClosedTrades}" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" Margin="8" HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal" RowHeight="40">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="نماد" Binding="{Binding Symbol}" Width="*"/>
+                            <DataGridTextColumn Header="جهت" Binding="{Binding Side}" Width="*"/>
+                            <DataGridTextColumn Header="ورود" Binding="{Binding EntryPrice, StringFormat=N6}" Width="*"/>
+                            <DataGridTextColumn Header="خروج" Binding="{Binding ExitPrice, StringFormat=N6}" Width="*"/>
+                            <DataGridTextColumn Header="حجم" Binding="{Binding Quantity, StringFormat=N5}" Width="*"/>
+                            <DataGridTextColumn Header="سود/زیان خالص" Binding="{Binding NetRealizedPnl, StringFormat=N4}" Width="*"/>
+                            <DataGridTextColumn Header="زمان بسته‌شدن" Binding="{Binding ClosedAt, StringFormat=yyyy/MM/dd HH:mm}" Width="1.5*"/>
+                            <DataGridTextColumn Header="دلیل بستن" Binding="{Binding CloseReason}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
             <TabItem Header="تحلیل ها">
                 <Grid Background="White" Margin="0,12,0,0">
                     <TextBlock Text="محتوای این بخش در مرحله بعد اضافه می‌شود."
