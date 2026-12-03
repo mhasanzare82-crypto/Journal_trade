@@ -461,6 +461,20 @@
                                             <TextBlock Text="{Binding SelectedTrade.ClosedAt, StringFormat='زمان بسته‌شدن: {0:yyyy/MM/dd HH:mm:ss}'}" Foreground="#64748B"/>
                                         </StackPanel>
                                     </Border>
+                                    <Border Background="#F1F5F9" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="تحلیل ریسک و اندازه موقعیت (قرارداد خطی)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+                                            <TextBlock Text="{Binding SelectedTrade.PositionNotional, StringFormat='ارزش اسمی موقعیت: {0:N4}'}" Margin="0,3"/>
+                                            <TextBlock Text="{Binding SelectedTrade.EstimatedInitialMargin, StringFormat='مارجین اولیه تخمینی: {0:N4}'}" Margin="0,3"/>
+                                            <TextBlock Text="{Binding SelectedTrade.StopLossRisk, StringFormat='ریسک تا حد ضرر: {0:N4}'}" Margin="0,3"/>
+                                            <TextBlock Text="{Binding SelectedTrade.TakeProfitReward, StringFormat='بازده تا حد سود: {0:N4}'}" Margin="0,3"/>
+                                            <TextBlock Text="{Binding SelectedTrade.InitialRiskReward, StringFormat='نسبت ریسک به بازده اولیه: {0:N2}'}" Margin="0,3"/>
+                                            <TextBlock Text="{Binding SelectedTrade.StopLossPnl, StringFormat='زیان تخمینی در حد ضرر: {0:N4}'}" Margin="0,3"/>
+                                            <TextBlock Text="{Binding SelectedTrade.TakeProfitPnl, StringFormat='سود تخمینی در حد سود: {0:N4}'}" Margin="0,3"/>
+                                            <TextBlock Text="این محاسبات با فرض قرارداد خطی و حجم برحسب واحد دارایی پایه هستند؛ برای قرارداد معکوس یا ضریب‌دار نیاز به مشخصات رسمی قرارداد است."
+                                                       TextWrapping="Wrap" Foreground="#92400E" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Border>
                                     <TextBlock Text="اشتباهات معاملاتی" FontWeight="SemiBold" Margin="0,8,0,4"/>
                                     <TextBox Text="{Binding DetailErrors, UpdateSourceTrigger=PropertyChanged}" MinHeight="58" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
                                     <TextBlock Text="تجربیات معامله" FontWeight="SemiBold" Margin="0,10,0,4"/>
