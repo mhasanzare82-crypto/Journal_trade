@@ -120,17 +120,27 @@ public sealed class MarketDataService
     // batched tick endpoint. This removes the old hard-coded seven-symbol list.
     private static async Task<List<MarketQuote>> GetBiQuoteAsync(CancellationToken ct)
     {
-        using var activeResponse = await Http.GetAsync(BiQuoteBaseUrl + "/api/active", ct);
-        activeResponse.EnsureSuccessStatusCode();
-        using var activeDoc = JsonDocument.Parse(await activeResponse.Content.ReadAsStringAsync(ct));
-        var activeItems = EnumeratePayload(activeDoc.RootElement).ToList();
+        // BiQuote recommends quotedWithinDays=7 for a useful picker catalogue:
+        // unlike liveOnly/active lists, it does not disappear when a market closes.
+        using var catalogResponse = await Http.GetAsync(
+            BiQuoteBaseUrl + "/api/symbols?quotedWithinDays=7", ct);
+        catalogResponse.EnsureSuccessStatusCode();
+        using var catalogDoc = JsonDocument.Parse(await catalogResponse.Content.ReadAsStringAsync(ct));
+        var catalogItems = EnumeratePayload(catalogDoc.RootElement).ToList();
 
-        var symbolDetails = activeItems
+        if (catalogItems.Count == 0)
+        {
+            using var activeResponse = await Http.GetAsync(BiQuoteBaseUrl + "/api/active", ct);
+            activeResponse.EnsureSuccessStatusCode();
+            using var activeDoc = JsonDocument.Parse(await activeResponse.Content.ReadAsStringAsync(ct));
+            catalogItems = EnumeratePayload(activeDoc.RootElement).ToList();
+        }
+
+        var symbolDetails = catalogItems
             .Select(x => new
             {
-                Symbol = ReadString(x, "name"),
-                Description = ReadString(x, "description"),
-                Source = ReadString(x, "source")
+                Symbol = ReadString(x, "name") is { Length: > 0 } name ? name : ReadString(x, "symbol"),
+                Description = ReadString(x, "description")
             })
             .Where(x => !string.IsNullOrWhiteSpace(x.Symbol))
             .GroupBy(x => Normalize(x.Symbol), StringComparer.OrdinalIgnoreCase)
@@ -166,7 +176,9 @@ public sealed class MarketDataService
                     DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var parsed)
                     ? parsed
                     : DateTime.UtcNow;
-                var stale = ReadBoolean(tick, "stale");
+                var stale = ReadBoolean(tick, "stale") ||
+                            ReadDecimal(tick, "quoteAgeSeconds") > 30m ||
+                            DateTime.UtcNow - updatedAt > TimeSpan.FromSeconds(30);
                 var marketState = ReadString(tick, "marketState");
                 var isClosed = marketState.Equals("closed", StringComparison.OrdinalIgnoreCase);
 
