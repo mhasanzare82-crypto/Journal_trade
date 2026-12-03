@@ -253,6 +253,10 @@
                                                         <TextBlock Text="{Binding UnrealizedPnlPercent, StringFormat='بازده نسبت به مارجین: {0:N2}%'}" Foreground="#475569" Margin="0,4,0,0"/>
                                                         <TextBlock Text="{Binding PositionNotional, StringFormat='ارزش اسمی لحظه‌ای: {0:N2}'}" Foreground="#475569" Margin="0,4,0,0"/>
                                                         <TextBlock Text="{Binding EstimatedInitialMargin, StringFormat='مارجین اولیه تخمینی: {0:N2}'}" Foreground="#475569" Margin="0,4,0,0"/>
+                                                        <TextBlock Text="{Binding CurrentRiskReward, StringFormat='ریسک به بازده لحظه‌ای: {0:N2}'}" Foreground="#475569" Margin="0,4,0,0"/>
+                                                        <TextBlock Text="{Binding CurrentStopLossRisk, StringFormat='ریسک باقی‌مانده تا حد ضرر: {0:N2}'}" Foreground="#B91C1C" Margin="0,4,0,0"/>
+                                                        <TextBlock Text="{Binding CurrentTakeProfitReward, StringFormat='فاصله سود تا حد هدف: {0:N2}'}" Foreground="#15803D" Margin="0,4,0,0"/>
+                                                        <TextBlock Text="{Binding PriceUpdatedAt, StringFormat='زمان قیمت: {0:HH:mm:ss}'}" Foreground="#64748B" FontSize="11" Margin="0,4,0,0"/>
                                                         <TextBlock Text="{Binding Status}" Foreground="#64748B" HorizontalAlignment="Left" Margin="0,5,0,0"/>
                                                     </StackPanel>
                                                 </Grid>
@@ -500,6 +504,9 @@
                                             <TextBlock Text="{Binding SelectedTrade.StopLossRisk, StringFormat='ریسک تا حد ضرر: {0:N4}'}" Margin="0,3"/>
                                             <TextBlock Text="{Binding SelectedTrade.TakeProfitReward, StringFormat='بازده تا حد سود: {0:N4}'}" Margin="0,3"/>
                                             <TextBlock Text="{Binding SelectedTrade.InitialRiskReward, StringFormat='نسبت ریسک به بازده اولیه: {0:N2}'}" Margin="0,3"/>
+                                            <TextBlock Text="{Binding SelectedTrade.CurrentStopLossRisk, StringFormat='ریسک باقی‌مانده تا حد ضرر بر اساس قیمت زنده: {0:N4}'}" Margin="0,3"/>
+                                            <TextBlock Text="{Binding SelectedTrade.CurrentTakeProfitReward, StringFormat='بازده باقی‌مانده تا حد سود بر اساس قیمت زنده: {0:N4}'}" Margin="0,3"/>
+                                            <TextBlock Text="{Binding SelectedTrade.CurrentRiskReward, StringFormat='نسبت ریسک به بازده لحظه‌ای: {0:N2}'}" Margin="0,3"/>
                                             <TextBlock Text="{Binding SelectedTrade.StopLossPnl, StringFormat='زیان تخمینی در حد ضرر: {0:N4}'}" Margin="0,3"/>
                                             <TextBlock Text="{Binding SelectedTrade.TakeProfitPnl, StringFormat='سود تخمینی در حد سود: {0:N4}'}" Margin="0,3"/>
                                             <TextBlock Text="محاسبات ارزش اسمی و مارجین با قیمت زنده به‌روز می‌شوند. قیمت لیکوئید فرم، صرفاً تخمین نظری بدون مارجین نگهداری و مشخصات سطح ریسک صرافی است. محاسبات سود و زیان نیز با فرض قرارداد خطی و حجم برحسب واحد دارایی پایه انجام می‌شوند."
