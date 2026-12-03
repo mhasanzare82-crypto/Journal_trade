@@ -569,6 +569,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _activeTradeQuote = null;
         OnPropertyChanged(nameof(EntryPrice));
         OnPropertyChanged(nameof(Volume));
+        OnPropertyChanged(nameof(MarginInput));
         OnPropertyChanged(nameof(Leverage));
         OnPropertyChanged(nameof(EntryFee));
         OnPropertyChanged(nameof(ExitFee));
