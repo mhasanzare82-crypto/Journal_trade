@@ -130,7 +130,7 @@ function connectLbankStream(){
 function scheduleLbankReconnect(){
  if(S.lbankReconnectTimer)return;
  const delay=S.lbankReconnectDelay;
- S.lbankReconnectTimer=setTimeout(()=>{S.lbankReconnectTimer=null;connectLbankStream()},delay);
+ S.lbankReconnectTimer=setTimeout(()=>{S.lbankReconnectTimer=null;if(S.lbankSymbols.length)connectLbankStream();else{S.lbankStarted=false;startLbankStream()}},delay);
  S.lbankReconnectDelay=Math.min(S.lbankReconnectDelay*2,30000);
 }
 async function startLbankStream(){
