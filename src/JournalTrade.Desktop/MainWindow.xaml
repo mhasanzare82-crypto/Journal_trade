@@ -404,6 +404,18 @@
                                             </StackPanel>
                                         </Border>
                                 </UniformGrid>
+                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
+                                            <StackPanel><TextBlock Text="کارمزد ورود" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
+                                                <TextBox Text="{Binding EntryFee, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Height="34" Padding="8,5"/></StackPanel>
+                                        </Border>
+                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
+                                            <StackPanel><TextBlock Text="کارمزد خروج تخمینی" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
+                                                <TextBox Text="{Binding ExitFee, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Height="34" Padding="8,5"/></StackPanel>
+                                        </Border>
+                                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="5">
+                                            <StackPanel><TextBlock Text="هزینه فاندینگ" Foreground="#475569" FontSize="13" Margin="0,0,0,7"/>
+                                                <TextBox Text="{Binding FundingFees, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Height="34" Padding="8,5"/></StackPanel>
+                                        </Border>
                                 <Button Content="ذخیره معامله" Command="{Binding SaveTradeCommand}"
                                         HorizontalAlignment="Left" Padding="28,11" Margin="5,14,5,2"
                                         Background="#16A34A" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
