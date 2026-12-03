@@ -49,6 +49,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
         decimal.TryParse(value, NumberStyles.Number, CultureInfo.CurrentCulture, out amount) ||
         decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out amount);
 
+    private DateTime? _statisticsStartDate = DateTime.Today;
+    private DateTime? _statisticsEndDate = DateTime.Today;
+    public DateTime? StatisticsStartDate
+    {
+        get => _statisticsStartDate;
+        set { _statisticsStartDate = value; OnPropertyChanged(); }
+    }
+    public DateTime? StatisticsEndDate
+    {
+        get => _statisticsEndDate;
+        set { _statisticsEndDate = value; OnPropertyChanged(); }
+    }
+
     public ObservableCollection<MarketQuote> Quotes { get; } = new();
     public ICollectionView FilteredQuotes { get; }
     public event PropertyChangedEventHandler? PropertyChanged;
