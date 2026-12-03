@@ -47,9 +47,14 @@ public sealed class TradeRecord : INotifyPropertyChanged
 
     // Linear-contract calculations. Quantity is interpreted as base-asset units.
     // These values are not valid for inverse contracts or contracts with a non-unit multiplier.
-    public decimal PositionNotional => EntryPrice > 0 && Quantity > 0 ? EntryPrice * Quantity : 0m;
+    // Live market notional: recalculated whenever the current quote changes.
+    public decimal PositionNotional => CurrentPrice > 0 && Quantity > 0
+        ? CurrentPrice * Quantity
+        : EntryPrice > 0 && Quantity > 0 ? EntryPrice * Quantity : 0m;
     public decimal EstimatedInitialMargin =>
         Leverage > 0 ? PositionNotional / Leverage : Margin;
+    public decimal? UnrealizedPnlPercent =>
+        EstimatedInitialMargin > 0 ? UnrealizedPnl / EstimatedInitialMargin * 100m : null;
 
     public decimal? StopLossRisk
     {
@@ -117,6 +122,7 @@ public sealed class TradeRecord : INotifyPropertyChanged
         UnrealizedPnl = (CurrentPrice - EntryPrice) * Quantity * direction;
         OnPropertyChanged(nameof(PositionNotional));
         OnPropertyChanged(nameof(EstimatedInitialMargin));
+        OnPropertyChanged(nameof(UnrealizedPnlPercent));
         OnPropertyChanged(nameof(StopLossRisk));
         OnPropertyChanged(nameof(TakeProfitReward));
         OnPropertyChanged(nameof(InitialRiskReward));
