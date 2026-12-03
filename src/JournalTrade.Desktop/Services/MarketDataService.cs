@@ -46,8 +46,10 @@ public sealed class MarketDataService
         var tickersTask = PostLBankAsync("/api/v3/market/tickers-full", new { category = "linear" }, ct);
         await Task.WhenAll(symbolsTask, tickersTask);
 
-        var symbolMetadata = ReadLBankList(symbolsTask.Result, "symbol");
-        var tickerItems = ReadLBankList(tickersTask.Result, "s");
+        using var symbolsDocument = symbolsTask.Result;
+        using var tickersDocument = tickersTask.Result;
+        var symbolMetadata = ReadLBankList(symbolsDocument, "symbol");
+        var tickerItems = ReadLBankList(tickersDocument, "s");
         var metadata = symbolMetadata
             .Where(x => ReadString(x, "status").Equals("online", StringComparison.OrdinalIgnoreCase) ||
                         ReadLong(x, "state") == 1)
