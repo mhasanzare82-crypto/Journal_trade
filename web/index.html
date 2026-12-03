@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Journal Trade | نسخه وب</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--p:#111c2e;--p2:#17243a;--line:#263750;--t:#e7edf7;--m:#91a2ba;--b:#3985ff;--g:#16c784;--r:#ea5b68;--a:#eab64d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.7 Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:9px 13px;background:#243550;color:var(--t)}button:hover{filter:brightness(1.12)}.primary{background:var(--b);color:white}.good{background:#087e5a}.bad{background:#9e3542}.ghost{background:transparent;border:1px solid var(--line)}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0d1728;color:var(--t);outline:none}textarea{min-height:80px}.app{max-width:1450px;margin:auto;padding:16px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font-size:22px;font-weight:bold}.muted{color:var(--m)}.small{font-size:12px}.nav{display:flex;gap:6px;overflow:auto;padding:7px;background:var(--p);border:1px solid var(--line);border-radius:10px;margin:14px 0}.nav button{white-space:nowrap;background:transparent;color:var(--m)}.nav button.active{background:#20385b;color:white}.page{display:none}.page.active{display:block}.grid{display:grid;gap:12px}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{background:var(--p);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.panel h2,.panel h3{margin:0 0 10px}.metric{font-size:21px;font-weight:bold;direction:ltr;text-align:right}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label,th{font-size:12px;color:var(--m)}.form{display:grid;width:min(100%,720px);margin-right:auto;margin-left:0;justify-self:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.form .field{gap:2px}.form .field label{font-size:10px}.form input,.form select{padding:6px 7px;font-size:11px;min-height:32px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:right;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}.num{direction:ltr;unicode-bidi:plaintext}.pos{color:var(--g)}.neg{color:var(--r)}.pill{display:inline-block;border-radius:20px;padding:2px 8px;background:#243550;font-size:11px}.live{background:#123b34;color:var(--g)}.stale{background:#45371a;color:var(--a)}.actions{display:flex;gap:7px;flex-wrap:wrap}.trade{display:flex;flex-direction:column;gap:9px}.empty{text-align:center;padding:25px;color:var(--m)}.detailgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.item{padding:9px;background:#0d1728;border:1px solid var(--line);border-radius:8px}.item small{display:block;color:var(--m)}.item strong{direction:ltr;display:block;overflow-wrap:anywhere}.notice{background:#172b46;color:#b9d4f7;border-radius:8px;padding:10px;margin:10px 0}.progress{height:6px;background:#263750;border-radius:10px;overflow:hidden}.progress span{display:block;height:100%;background:var(--b)}.hidden{display:none!important}.file{padding:5px 8px;background:#243550;border-radius:6px;font-size:12px}
+.lbank-symbol-button{width:100%;text-align:right;background:#0d1728;border:1px solid var(--line);padding:8px 10px}.lbank-symbol-button.active{border-color:var(--b);background:#173052}.lbank-symbol-button small{display:block;color:var(--m)}#lbankChartCanvas canvas{display:block;width:100%;height:100%}@media(max-width:850px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.three,.form,.detailgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.app{padding:10px}}
+@media(max-width:520px){.two,.three,.form,.detailgrid{grid-template-columns:1fr}.app{padding:8px}.panel{padding:11px}.brand{font-size:19px}}
+</style></head><body><div class="app">
+<header class="top"><div><div class="brand">Journal Trade</div><div class="muted small">دفتر ثبت، پایش و بررسی معاملات</div></div><div class="actions"><span id="status" class="muted small">در حال اتصال به بازار…</span><button id="refresh" class="ghost">به‌روزرسانی قیمت‌ها</button></div></header>
+<div id="deploymentTest" role="status" style="margin:12px 0;padding:10px 14px;border:1px solid #16c784;border-radius:9px;background:#123b34;color:#b8f5dc;font-weight:bold">آزمایش استقرار خودکار موفق شد؟ این پیام برای بررسی انتشار نسخه وب اضافه شده است.</div>
+<nav class="nav" id="nav"><button class="active" data-page="dashboard">داشبورد</button><button data-page="open">معاملات باز</button><button data-page="history">تاریخچه معاملات</button><button data-page="analysis">تحلیل‌ها</button><button data-page="reports">گزارش‌گیری</button><button data-page="lbankChart">چارت LBank</button><button data-page="farazChart">چارت فراز</button><button data-page="marketPrices">قیمت‌های بازار</button><button data-page="settings">تنظیمات و پشتیبان‌گیری</button></nav>
+<section id="dashboard" class="page active">
+<div class="grid three">
+<div class="panel"><h3>هدف روزانه</h3><div class="field"><label>هدف دلاری</label><input id="dailyTarget" type="number" value="100"></div><div class="field"><label>عملکرد دلاری</label><input id="dailyActual" type="number" value="0"></div><div class="row small"><span>درصد تحقق</span><b id="dailyPct">۰٪</b></div><div class="progress"><span id="dailyBar"></span></div></div>
+<div class="panel"><h3>هدف هفتگی</h3><div class="field"><label>هدف دلاری</label><input id="weeklyTarget" type="number" value="500"></div><div class="field"><label>عملکرد دلاری</label><input id="weeklyActual" type="number" value="0"></div><div class="row small"><span>درصد تحقق</span><b id="weeklyPct">۰٪</b></div><div class="progress"><span id="weeklyBar"></span></div></div>
+<div class="panel"><h3>هدف ماهانه</h3><div class="field"><label>هدف دلاری</label><input id="monthlyTarget" type="number" value="2000"></div><div class="field"><label>عملکرد دلاری</label><input id="monthlyActual" type="number" value="0"></div><div class="row small"><span>درصد تحقق</span><b id="monthlyPct">۰٪</b></div><div class="progress"><span id="monthlyBar"></span></div></div></div>
+<div class="grid four" style="margin-top:12px"><div class="panel"><span class="muted">معاملات باز</span><div id="sOpen" class="metric">۰</div></div><div class="panel"><span class="muted">معاملات بسته</span><div id="sClosed" class="metric">۰</div></div><div class="panel"><span class="muted">سود/زیان شناور</span><div id="sFloat" class="metric">۰</div></div><div class="panel"><span class="muted">سود/زیان تحقق‌یافته</span><div id="sReal" class="metric">۰</div></div></div>
+
+</section>
+<section id="marketPrices" class="page"><div class="panel" style="margin-top:12px"><div class="row"><h3>قیمت‌های بازار</h3><input id="search" placeholder="جست‌وجوی نماد یا منبع…" style="max-width:300px"></div><div class="tablewrap"><table><thead><tr><th>نماد</th><th>توضیحات</th><th>منبع</th><th>قیمت</th><th>واحد</th><th>وضعیت</th><th>آخرین به‌روزرسانی</th></tr></thead><tbody id="quotes"><tr><td colspan="7" class="empty">در حال دریافت قیمت‌ها…</td></tr></tbody></table></div><div id="quoteCount" class="muted small"></div></div></section>
+<section id="open" class="page"><div class="row" style="margin-bottom:12px"><button id="new" class="primary">+ ثبت معامله جدید</button><span id="openCount" class="muted small"></span></div><div id="tradeList" class="grid two"></div>
+<div id="tradeForm" class="panel hidden"><div class="row"><h2>ثبت معامله جدید</h2><button id="cancel" class="ghost">بازگشت</button></div>
+<div class="form">
+<div class="field"><label>نماد</label><input id="symbol" list="symbols" placeholder="BTCUSDT یا XAUUSD"><datalist id="symbols"></datalist></div>
+<div class="field"><label>جهت</label><select id="side"><option>خرید</option><option>فروش</option></select></div><div class="field"><label>قیمت ورود</label><input id="entry" type="number" step="any"></div>
+<div class="field"><label>حجم (واحد دارایی پایه)</label><input id="qty" type="number" step="any"></div><div class="field"><label>مارجین / سرمایه اختصاص‌یافته ($)</label><input id="margin" type="number" step="any" value="100"></div><div class="field"><label>اهرم</label><input id="lev" type="number" step="any" value="1"></div>
+<div class="field"><label>حد سود</label><input id="tp" type="number" step="any"></div><div class="field"><label>حد ضرر</label><input id="sl" type="number" step="any"></div><div class="field"><label>دقت اعشار قیمت</label><select id="precision"><option>2</option><option>3</option><option>4</option><option>5</option><option>0</option><option>1</option></select></div>
+<div class="field"><label>کارمزد ورود ($)</label><input id="feeIn" type="number" value="0" step="any"></div><div class="field"><label>کارمزد خروج ($)</label><input id="feeOut" type="number" value="0" step="any"></div><div class="field"><label>هزینه فاندینگ ($)</label><input id="funding" type="number" value="0" step="any"></div></div>
+<div class="panel" style="margin-top:12px;background:#0d1728"><div class="row"><b id="symbolTitle">نماد انتخاب نشده</b><strong id="current" class="metric">—</strong></div><div id="quoteStatus" class="muted small">قیمت زنده منتظر انتخاب نماد است</div><div class="actions"><button id="usePrice">ثبت قیمت زنده به‌عنوان ورود</button><button id="calcQty">حجم = مارجین × اهرم</button></div></div>
+<div class="grid three" style="margin-top:12px"><div class="panel"><span class="muted small">سود/زیان شناور خالص</span><div id="cPnl" class="metric">—</div></div><div class="panel"><span class="muted small">مارجین تخمینی فعلی</span><div id="cMargin" class="metric">—</div></div><div class="panel"><span class="muted small">قیمت لیکوئید نظری</span><div id="cLiq" class="metric">—</div></div><div class="panel"><span class="muted small">سود حد سود (دلار | درصد سرمایه)</span><div id="cTp" class="metric pos">—</div></div><div class="panel"><span class="muted small">زیان حد ضرر (دلار | درصد سرمایه)</span><div id="cSl" class="metric neg">—</div></div><div class="panel"><span class="muted small">نسبت ریسک به بازده اولیه</span><div id="cRr" class="metric">—</div></div></div>
+<div class="notice small">قیمت ورود بعد از ثبت ثابت می‌ماند؛ قیمت بازار و سود/زیان شناور هر ۵ ثانیه به‌روز می‌شوند. محاسبات بر مبنای قرارداد خطی و حجم برحسب واحد دارایی پایه است. قیمت لیکوئید صرفاً تخمین نظری است.</div><div class="row"><span id="formMessage" class="muted small"></span><button id="save" class="good">ذخیره معامله</button></div></div></section>
+<section id="history" class="page"><div class="panel"><h2>تاریخچه معاملات بسته‌شده</h2><div class="tablewrap"><table><thead><tr><th>نماد</th><th>جهت</th><th>ورود</th><th>خروج</th><th>حجم</th><th>سود/زیان خالص</th><th>زمان بستن</th><th>جزئیات</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></section>
+<section id="analysis" class="page"><div class="panel"><h2>تحلیل‌ها</h2><p class="muted">این بخش برای ابزارهای تحلیل معاملات در نظر گرفته شده است. امکانات تحلیلی در مرحله بعد، بر اساس ساختار و معیارهای موردنظر شما اضافه می‌شوند.</p></div></section>
+<section id="reports" class="page"><div class="panel"><h2>گزارش‌گیری و آمار</h2><div class="row"><div class="field"><label>از تاریخ</label><input id="from" type="date"></div><div class="field"><label>تا تاریخ</label><input id="to" type="date"></div><button id="apply">اعمال بازه</button></div><div id="reportStats" class="grid four" style="margin-top:12px"></div><div class="tablewrap"><table><thead><tr><th>نماد</th><th>جهت</th><th>سود/زیان خالص</th><th>زمان بستن</th></tr></thead><tbody id="reportRows"></tbody></table></div></div></section>
+<section id="lbankChart" class="page">
+<div class="panel">
+<h2>چارت LBank</h2>
+<div class="grid three" style="align-items:end">
+<div class="field"><label>جست‌وجوی نماد LBank</label><input id="lbankSymbolSearch" type="search" autocomplete="off" placeholder="مثلاً BTCUSDT یا GOLDUSDT"></div>
+<div class="field"><label>بازار</label><select id="lbankCategory"><option value="linear" selected>فیوچرز (Linear)</option><option value="spot">اسپات (Spot)</option></select></div>
+<div class="field"><label>بازه زمانی نمودار</label><select id="lbankInterval"><option value="1m">۱ دقیقه</option><option value="5m">۵ دقیقه</option><option value="15m" selected>۱۵ دقیقه</option><option value="30m">۳۰ دقیقه</option><option value="1h">۱ ساعت</option><option value="4h">۴ ساعت</option><option value="1d">۱ روز</option><option value="1w">۱ هفته</option></select></div>
+</div>
+<div id="lbankSymbolResults" class="grid three" style="margin-top:10px"><div class="empty muted">برای دریافت فهرست نمادها، بازار را انتخاب کنید.</div></div>
+<div class="row" style="margin-top:14px"><div><strong id="lbankSelectedSymbol">نمادی انتخاب نشده</strong><div id="lbankChartStatus" class="muted small">نماد را جست‌وجو و انتخاب کنید.</div></div><button id="lbankReloadChart" class="ghost" type="button">به‌روزرسانی نمودار</button></div>
+<div id="lbankChartCanvas" style="width:100%;height:440px;margin-top:12px;background:#0d1728;border:1px solid var(--line);border-radius:9px;overflow:hidden"><div class="empty">پس از انتخاب نماد، نمودار در این قسمت نمایش داده می‌شود.</div></div>
+</div></section>
+<section id="farazChart" class="page"><div class="panel"><h2>چارت فراز</h2><p class="muted">صفحه چارت فراز ایجاد شده است. اتصال نمودار و تنظیمات نمایش آن هنوز پیاده‌سازی نشده است.</p></div></section>
+<section id="settings" class="page"><div class="grid two"><div class="panel"><h2>تنظیمات</h2><div class="field"><label>دقت اعشار قیمت</label><select id="settingPrecision"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="field"><label>فاصله به‌روزرسانی قیمت</label><select id="interval" disabled><option value="5" selected>هر ۵ ثانیه</option></select></div><p class="muted small">معاملات و تنظیمات فقط در حافظه همین مرورگر ذخیره می‌شوند.</p></div><div class="panel"><h2>پشتیبان‌گیری و انتقال</h2><p class="muted small">برای انتقال داده‌ها به دستگاه دیگر، خروجی JSON بگیر و آن را در دستگاه مقصد بازیابی کن.</p><div class="actions"><button id="export" class="primary">خروجی پشتیبان JSON</button><label class="ghost" style="padding:9px 13px;border-radius:8px;cursor:pointer">بازیابی پشتیبان<input id="import" type="file" accept=".json,application/json" class="hidden"></label></div><p id="backupMsg" class="muted small"></p></div></div></section>
+<section id="detail" class="page"><div class="panel"><div class="row"><h2>جزئیات معامله</h2><button id="back" class="ghost">بازگشت</button></div><div id="detailBody"></div></div></section>
+</div>
+<script>
+"use strict";
+const PRICE_REFRESH_MS=5000,KEY="journalTrade.web.v1",S={trades:[],quotes:[],settings:{precision:2,interval:5},goals:{dailyTarget:100,dailyActual:0,weeklyTarget:500,weeklyActual:0,monthlyTarget:2000,monthlyActual:0},selected:null,timer:null,busy:false,lbankSocket:null,lbankSymbols:[],lbankMeta:new Map(),lbankReconnectTimer:null,lbankHeartbeat:null,lbankReconnectDelay:2000,lbankStarted:false,lbankError:"",lbankLastTickAt:0,lbankTickCount:0,lbankSubscriptionConfirmed:false};
+const $=id=>document.getElementById(id),num=v=>{const x=Number(String(v??"").replace(/,/g,""));return Number.isFinite(x)?x:0},fmt=(v,d=4)=>Number.isFinite(Number(v))?Number(v).toLocaleString("en-US",{maximumFractionDigits:d}):"—",esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),norm=s=>String(s||"").toUpperCase().replace(/\.P$/,"").replace(/[\s/_-]/g,"").replace(/[^A-Z0-9]/g,""),now=()=>new Date().toISOString(),dir=s=>s==="فروش"?-1:1;
+function persist(){localStorage.setItem(KEY,JSON.stringify({version:1,trades:S.trades,quotes:S.quotes,settings:S.settings,goals:S.goals,updatedAt:now()}))}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");if(Array.isArray(x.trades))S.trades=x.trades;if(Array.isArray(x.quotes))S.quotes=x.quotes.filter(q=>q&&q.symbol&&num(q.price)>0);S.settings=Object.assign(S.settings,x.settings||{});S.goals=Object.assign(S.goals,x.goals||{})}catch(e){console.warn(e)}}
+function quote(symbol){return S.quotes.filter(q=>norm(q.symbol)===norm(symbol)&&q.price>0).sort((a,b)=>(a.source==="LBank Perpetual"?0:1)-(b.source==="LBank Perpetual"?0:1))[0]}
+function fresh(q){return !!q&&Date.now()-new Date(q.updatedAt).getTime()<=30000}
+function gross(t,p){return (p-num(t.entryPrice))*num(t.quantity)*dir(t.side)}
+function fees(t){return num(t.entryFee)+num(t.exitFee)+num(t.fundingFees)}
+function openNet(t){return gross(t,num(t.currentPrice))-fees(t)}
+function risk(t,p=num(t.entryPrice)){const x=num(t.stopLossPrice);if(!x||!p)return null;return (t.side==="فروش"?x>p:x<p)?Math.abs(x-p)*num(t.quantity):null}
+function reward(t,p=num(t.entryPrice)){const x=num(t.takeProfitPrice);if(!x||!p)return null;return (t.side==="فروش"?x<p:x>p)?Math.abs(x-p)*num(t.quantity):null}
+function ratio(t,p=num(t.entryPrice)){const a=risk(t,p),b=reward(t,p);return a>0&&b!==null?b/a:null}
+function payload(x){if(Array.isArray(x))return x;for(const k of ["items","data","ticks","results"])if(Array.isArray(x?.[k]))return x[k];if(x?.symbol)return [x];return x&&typeof x==="object"?Object.values(x).filter(y=>y&&typeof y==="object"&&y.symbol):[]}
+function biquoteRows(x){if(Array.isArray(x))return x;for(const k of ["items","ticks","results"])if(Array.isArray(x?.[k]))return x[k];if(Array.isArray(x?.data))return x.data;const source=x?.data&&typeof x.data==="object"?x.data:x;if(source&&typeof source==="object"){if(source.symbol)return [source];return Object.entries(source).filter(([,v])=>v&&typeof v==="object").map(([key,value])=>({...value,symbol:value.symbol||value.name||key}))}return []}
+function lbankList(response){const data=response&&response.data;if(Array.isArray(data))return data;if(Array.isArray(data?.list))return data.list;if(Array.isArray(response?.list))return response.list;return []}
+async function lbank(path,body){const r=await fetch("https://openapi.lbank.com"+path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw Error("LBank HTTP "+r.status);let j;try{j=await r.json()}catch{throw Error("پاسخ LBank فرمت JSON معتبر ندارد")}if(j.code!==undefined&&String(j.code)!=="200")throw Error("LBank: "+(j.message||j.msg||("کد خطا "+j.code)));if(!j.data)throw Error("پاسخ LBank فاقد داده بازار است");return j}
+async function getLbank(){
+ // دریافت قیمت مستقل از فهرست نمادها انجام می‌شود؛ خرابی endpoint نمادها نباید کل بازار را متوقف کند.
+ const tickersResponse=await lbank("/api/v3/market/tickers-full",{category:"linear"});
+ const tickers=lbankList(tickersResponse);
+ if(!tickers.length)throw Error("LBank پاسخ قیمت بازار را خالی برگرداند");
+ const quotes=tickers.map(x=>{
+  const symbol=String(x.s||x.symbol||"").trim();
+  if(!symbol)return null;
+  const key=norm(symbol),oldMeta=S.lbankMeta.get(key)||{};
+  const meta={...oldMeta,symbol,baseCoin:oldMeta.baseCoin||symbol.replace(/USDT$/i,""),quoteCoin:oldMeta.quoteCoin||"USDT"};
+  S.lbankMeta.set(key,meta);
+  const last=num(x.c??x.lastPrice),mark=num(x.m??x.markPrice),price=last>0?last:mark;
+  if(!(price>0))return null;
+  const timestamp=num(x.t??x.ts);
+  return {symbol,description:meta.symbolName||symbol+" Perpetual",source:"LBank Perpetual",price,priceKind:last>0?"Last Price":"Mark Price",currency:meta.quoteCoin||"USDT",updatedAt:timestamp>0?new Date(timestamp).toISOString():now(),receivedAt:now(),status:"Live"};
+ }).filter(Boolean);
+ if(!quotes.length)throw Error("LBank دریافت شد، اما هیچ قیمت معتبر و مثبتی در پاسخ نبود");
+ S.lbankSymbols=quotes.map(x=>x.symbol);
+ return quotes;
+}
+function updateLbankQuote(data){
+ const rows=Array.isArray(data)?data:[data];
+ const cache=new Map(S.quotes.map(q=>[q.source+"|"+norm(q.symbol),q]));
+ let changed=false;
+ rows.forEach(tick=>{
+  if(!tick||typeof tick!=="object")return;
+  const symbol=tick.s||tick.symbol||tick.pair,m=S.lbankMeta.get(norm(symbol));
+  if(!symbol||!m)return;
+  const last=num(tick.p??tick.lastPrice),mark=num(tick.m??tick.markPrice),price=last>0?last:mark;
+  if(!(price>0))return;
+  const ts=num(tick.t??tick.ts),key="LBank Perpetual|"+norm(symbol);
+  cache.set(key,{...cache.get(key),symbol,description:m.symbolName||symbol+" Perpetual",source:"LBank Perpetual",price,priceKind:last>0?"Last Price":"Mark Price",currency:m.quoteCoin||"USDT",updatedAt:ts>0?new Date(ts).toISOString():now(),receivedAt:now(),status:"Live"});
+  changed=true;S.lbankTickCount++;S.lbankLastTickAt=Date.now();S.lbankError="";
+ });
+ if(!changed)return;
+ S.quotes=[...cache.values()].sort((a,b)=>a.symbol.localeCompare(b.symbol)||a.source.localeCompare(b.source));
+ S.trades.filter(t=>t.status==="باز").forEach(t=>{const q=quote(t.symbol);if(q){t.currentPrice=q.price;t.priceUpdatedAt=q.updatedAt;t.priceSource=q.source+" / "+q.priceKind}});
+ persist();render();
+}
+function connectLbankStream(){
+ if(!S.lbankSymbols.length)return;
+ if(S.lbankSocket&&[WebSocket.CONNECTING,WebSocket.OPEN].includes(S.lbankSocket.readyState))return;
+ let ws;
+ try{ws=new WebSocket("wss://openapi.lbank.com/wss/openapi/public")}catch(e){scheduleLbankReconnect();return}
+ S.lbankSocket=ws;
+ ws.onopen=()=>{
+  S.lbankReconnectDelay=2000;S.lbankError="";S.lbankSubscriptionConfirmed=false;
+  const groups=[];for(let i=0;i<S.lbankSymbols.length;i+=30)groups.push(S.lbankSymbols.slice(i,i+30));
+  const tps=groups.map(pairs=>({t:"tick",ch:"linear",p:{pairs}}));
+  ws.send(JSON.stringify({op:"sub",ts:Date.now(),tid:"tick-"+Date.now(),tps}));
+  clearInterval(S.lbankHeartbeat);
+  S.lbankHeartbeat=setInterval(()=>{if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({op:"ping",ts:Date.now()}))},20000);
+  $("status").textContent="اتصال WebSocket برقرار شد؛ تأیید اشتراک نمادها در انتظار است…";
+ };
+ ws.onmessage=event=>{
+  let msg;try{msg=JSON.parse(event.data)}catch(e){S.lbankError="پیام غیرقابل‌خواندن از WebSocket دریافت شد";return}
+  if(msg.op==="pong")return;
+  if(msg.data?.op==="sub"&&msg.data?.code!==undefined){
+   if(Number(msg.data.code)===200){S.lbankSubscriptionConfirmed=true;S.lbankError="";$("status").textContent="اشتراک قیمت LBank تأیید شد؛ منتظر اولین قیمت…"}
+   else{S.lbankError="رد اشتراک LBank ("+msg.data.code+"): "+(msg.data.message||"بدون توضیح");$("status").textContent=S.lbankError}
+   return;
+  }
+  const topic=msg.tps?.t||msg.tps?.[0]?.t;
+  if(topic&&topic!=="tick")return;
+  const data=msg.data;
+  if(Array.isArray(data))updateLbankQuote(data);
+  else if(data&&Array.isArray(data.list))updateLbankQuote(data.list);
+  else if(data&&typeof data==="object"&&(data.s||data.symbol||data.pair))updateLbankQuote(data);
+ };
+ ws.onerror=()=>{S.lbankError="خطای شبکه در WebSocket عمومی LBank؛ وضعیت شبکه یا دسترسی مرورگر را بررسی کنید";$("status").textContent=S.lbankError};
+ ws.onclose=()=>{clearInterval(S.lbankHeartbeat);S.lbankHeartbeat=null;if(S.lbankSocket===ws)S.lbankSocket=null;scheduleLbankReconnect()};
+}
+function scheduleLbankReconnect(){
+ if(S.lbankReconnectTimer)return;
+ const delay=S.lbankReconnectDelay;
+ S.lbankReconnectTimer=setTimeout(()=>{S.lbankReconnectTimer=null;if(S.lbankSymbols.length)connectLbankStream();else{S.lbankStarted=false;startLbankStream()}},delay);
+ S.lbankReconnectDelay=Math.min(S.lbankReconnectDelay*2,30000);
+}
+async function startLbankStream(){
+ if(S.lbankStarted)return;S.lbankStarted=true;
+ try{
+  const initial=await getLbank();
+  const cache=new Map(S.quotes.map(q=>[q.source+"|"+norm(q.symbol),q]));
+  initial.forEach(q=>cache.set(q.source+"|"+norm(q.symbol),q));
+  S.quotes=[...cache.values()].sort((a,b)=>a.symbol.localeCompare(b.symbol)||a.source.localeCompare(b.source));
+  persist();render();connectLbankStream();
+ }catch(error){
+  console.error("LBank initialization failed:",error);
+  S.lbankError="مرحله دریافت فهرست نمادها/قیمت اولیه LBank ناموفق بود: "+(error.message||error);
+  $("status").textContent=S.lbankError;
+  S.lbankStarted=false;
+  scheduleLbankReconnect();
+ }
+}
+async function getBiQuote(){
+ const activeResponse=await fetch("https://biquote.io/api/active",{headers:{"Accept":"application/json"}});
+ if(!activeResponse.ok)throw Error("BiQuote active HTTP "+activeResponse.status);
+ const active=await activeResponse.json();
+ const symbols=(Array.isArray(active)?active:payload(active)).map(x=>String(x.name||x.symbol||"").trim()).filter(Boolean);
+ const unique=[...new Set(symbols)];
+ if(!unique.length)throw Error("فهرست نمادهای فعال BiQuote خالی است");
+ const metadata=new Map((Array.isArray(active)?active:payload(active)).map(x=>[String(x.name||x.symbol||"").toUpperCase(),x]));
+ const batches=[];
+ for(let i=0;i<unique.length;i+=80) batches.push(unique.slice(i,i+80));
+ const responses=await Promise.all(batches.map(async batch=>{
+  const params=new URLSearchParams();
+  batch.forEach(symbol=>params.append("symbols",symbol));
+  const response=await fetch("https://biquote.io/api/latest?"+params.toString(),{headers:{"Accept":"application/json"}});
+  if(!response.ok)throw Error("BiQuote latest HTTP "+response.status);
+  return biquoteRows(await response.json());
+ }));
+ return responses.flat().map(tick=>{
+  const symbol=String(tick.symbol||tick.name||"").trim();
+  const meta=metadata.get(symbol.toUpperCase())||{};
+  const bid=num(tick.bid),ask=num(tick.ask),mid=num(tick.mid);
+  const price=mid||(bid>0&&ask>0?(bid+ask)/2:num(tick.lastPrice)||num(tick.last));
+  if(!symbol||price<=0)return null;
+  const stamp=tick.timestamp||tick.lastQuoteAt||now();
+  const parsed=Date.parse(stamp);
+  const updatedAt=Number.isFinite(parsed)?new Date(parsed).toISOString():now();
+  const marketState=String(tick.marketState||"open").toLowerCase();
+  return {symbol,description:tick.description||meta.description||symbol,source:"BiQuote",feedSource:tick.source||meta.source||"MT5",price,priceKind:mid?"Mid Price":(bid>0&&ask>0?"Bid/Ask Mid":"Last Price"),currency:symbol.endsWith("USD")?"USD":"—",updatedAt,status:marketState==="closed"?"Closed":tick.stale?"Stale":"Live"};
+ }).filter(Boolean);
+}
+async function refresh(){
+ if(S.busy)return;
+ S.busy=true;
+ try{
+  const result=await Promise.allSettled([getBiQuote()]);
+  const cache=new Map(S.quotes.map(q=>[q.source+"|"+norm(q.symbol),q]));
+  if(result[0].status==="fulfilled")result[0].value.forEach(q=>{
+   if(!q||!q.symbol||!(num(q.price)>0))return;
+   const key=q.source+"|"+norm(q.symbol);
+   cache.set(key,{...cache.get(key),...q,receivedAt:now()});
+  });
+  S.quotes=[...cache.values()].sort((a,b)=>a.symbol.localeCompare(b.symbol)||a.source.localeCompare(b.source));
+  S.trades.filter(t=>t.status==="باز").forEach(t=>{const q=quote(t.symbol);if(q){t.currentPrice=q.price;t.priceUpdatedAt=q.updatedAt;t.priceSource=q.source+" / "+q.priceKind}});
+  persist();render();
+  const bi=result[0].status==="fulfilled"?"BiQuote ✓":"BiQuote ✕";
+  $("status").textContent=S.lbankError?S.lbankError:(S.quotes.length?S.quotes.length+" قیمت | "+(S.lbankTickCount?"LBank زنده · "+S.lbankTickCount.toLocaleString("fa-IR")+" پیام قیمت":"LBank متصل؛ هنوز پیام قیمت نرسیده")+" · "+bi:"دریافت قیمت ناموفق بود؛ هنوز قیمتی برای نمایش ذخیره نشده است.");
+ }catch(error){console.error("Price refresh failed:",error);$("status").textContent="به‌روزرسانی قیمت‌ها با خطا مواجه شد."}
+ finally{S.busy=false}
+}
+function quoteAge(q){const stamp=Date.parse(q.receivedAt||q.updatedAt||"");if(!Number.isFinite(stamp))return "نامشخص";const seconds=Math.max(0,Math.floor((Date.now()-stamp)/1000));return seconds===0?"همین الان":seconds.toLocaleString("fa-IR")+" ثانیه پیش"}
+function renderQuotes(){const q=norm($("search").value),rows=S.quotes.filter(x=>!q||norm(x.symbol).includes(q)||norm(x.description).includes(q)||norm(x.source).includes(q));$("quotes").innerHTML=rows.slice(0,500).map(x=>"<tr><td><b>"+esc(x.symbol)+"</b></td><td>"+esc(x.description)+"</td><td>"+esc(x.source)+"</td><td class=num>"+fmt(x.price,8)+"</td><td>"+esc(x.currency)+"</td><td><span class='pill "+(fresh(x)&&x.status==="Live"?"live":"stale")+"'>"+esc(x.status)+"</span></td><td class=small>"+quoteAge(x)+"</td></tr>").join("")||"<tr><td colspan=7 class=empty>موردی پیدا نشد</td></tr>";$("quoteCount").textContent="نمایش "+Math.min(rows.length,500)+" از "+rows.length+" نماد"}
+function renderStats(){const o=S.trades.filter(t=>t.status==="باز"),c=S.trades.filter(t=>t.status==="بسته"),f=o.reduce((a,t)=>a+openNet(t),0),r=c.reduce((a,t)=>a+num(t.netRealizedPnl),0);$("sOpen").textContent=o.length;$("sClosed").textContent=c.length;$("sFloat").textContent=fmt(f);$("sReal").textContent=fmt(r);$("sFloat").className="metric "+(f>=0?"pos":"neg");$("sReal").className="metric "+(r>=0?"pos":"neg")}
+function renderTrades(){const o=S.trades.filter(t=>t.status==="باز");$("openCount").textContent=o.length+" معامله باز";$("tradeList").innerHTML=o.map(t=>{const p=openNet(t),q=quote(t.symbol);return "<article class='panel trade'><div class=row><b>"+esc(t.symbol)+" <span class='pill'>"+esc(t.side)+"</span></b><strong class='metric "+(p>=0?"pos":"neg")+"'>"+fmt(p)+" $</strong></div><div class=grid three><div><small class=muted>ورود</small><div class=num>"+fmt(t.entryPrice,8)+"</div></div><div><small class=muted>قیمت زنده</small><div class=num>"+fmt(t.currentPrice,8)+"</div></div><div><small class=muted>حجم</small><div class=num>"+fmt(t.quantity,8)+"</div></div></div><div class=row><small class=muted>"+esc(t.priceSource||"قیمت ناموجود")+" · "+(fresh(q)?"تازه":"قدیمی/ناموجود")+"</small><button data-id='"+t.id+"'>جزئیات</button></div></article>"}).join("")||"<div class='panel empty'>هنوز معامله بازی ثبت نشده است.</div>";document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>detail(b.dataset.id));renderHistory()}
+function renderHistory(){const c=S.trades.filter(t=>t.status==="بسته").sort((a,b)=>new Date(b.closedAt)-new Date(a.closedAt));$("historyRows").innerHTML=c.map(t=>"<tr><td>"+esc(t.symbol)+"</td><td>"+esc(t.side)+"</td><td class=num>"+fmt(t.entryPrice,8)+"</td><td class=num>"+fmt(t.exitPrice,8)+"</td><td class=num>"+fmt(t.quantity,8)+"</td><td class=num>"+fmt(t.netRealizedPnl)+"</td><td>"+new Date(t.closedAt).toLocaleString("fa-IR")+"</td><td><button data-id='"+t.id+"'>جزئیات</button></td></tr>").join("")||"<tr><td colspan=8 class=empty>معامله بسته‌شده‌ای وجود ندارد.</td></tr>";document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>detail(b.dataset.id))}
+function renderGoals(k){const t=num(S.goals[k+"Target"]),a=num(S.goals[k+"Actual"]),p=t>0?a/t*100:0;$(k+"Pct").textContent=fmt(p,2)+"٪";$(k+"Bar").style.width=Math.max(0,Math.min(100,p))+"%"}
+function report(){const from=$("from").value,to=$("to").value,rows=S.trades.filter(t=>t.status==="بسته"&&(!from||String(t.closedAt).slice(0,10)>=from)&&(!to||String(t.closedAt).slice(0,10)<=to)),sum=rows.reduce((a,t)=>a+num(t.netRealizedPnl),0),wins=rows.filter(t=>num(t.netRealizedPnl)>0),loss=rows.filter(t=>num(t.netRealizedPnl)<0),gw=wins.reduce((a,t)=>a+num(t.netRealizedPnl),0),gl=Math.abs(loss.reduce((a,t)=>a+num(t.netRealizedPnl),0)),items=[["تعداد معاملات",rows.length],["سود خالص",fmt(sum)+" $"],["معاملات سودده",wins.length],["معاملات زیان‌ده",loss.length],["درصد برد",rows.length?fmt(wins.length/rows.length*100,2)+"٪":"—"],["Profit Factor",gl?fmt(gw/gl,2):gw?"∞":"—"]];$("reportStats").innerHTML=items.map(x=>"<div class=panel><small class=muted>"+x[0]+"</small><div class=metric>"+x[1]+"</div></div>").join("");$("reportRows").innerHTML=rows.map(t=>"<tr><td>"+esc(t.symbol)+"</td><td>"+esc(t.side)+"</td><td class=num>"+fmt(t.netRealizedPnl)+"</td><td>"+new Date(t.closedAt).toLocaleString("fa-IR")+"</td></tr>").join("")||"<tr><td colspan=4 class=empty>در این بازه معامله‌ای نیست.</td></tr>"}
+function render(){renderQuotes();renderTrades();renderStats();report();["daily","weekly","monthly"].forEach(renderGoals)}
+function values(){return {symbol:$("symbol").value,side:$("side").value,entry:num($("entry").value),qty:num($("qty").value),margin:num($("margin").value),lev:num($("lev").value),tp:num($("tp").value),sl:num($("sl").value),feeIn:num($("feeIn").value),feeOut:num($("feeOut").value),funding:num($("funding").value)}}
+function calc(){const f=values(),q=quote(f.symbol),p=q?q.price:0,d=dir(f.side),valid=f.entry>0&&f.qty>0,fl=valid&&p?(p-f.entry)*f.qty*d-f.feeIn-f.feeOut-f.funding:null,tp=valid&&f.tp?(f.tp-f.entry)*f.qty*d:null,sl=valid&&f.sl?(f.sl-f.entry)*f.qty*d:null,tv=tp!==null&&(f.side==="فروش"?f.tp<f.entry:f.tp>f.entry),sv=sl!==null&&(f.side==="فروش"?f.sl>f.entry:f.sl<f.entry),riskv=sv?Math.abs(sl):null,rewardv=tv?Math.abs(tp):null,rr=riskv>0&&rewardv!==null?rewardv/riskv:null,liq=f.entry>0&&f.lev>1?(f.side==="فروش"?f.entry*(1+1/f.lev):f.entry*(1-1/f.lev)):null,pct=x=>f.margin>0?x/f.margin*100:null;$("symbolTitle").textContent=f.symbol||"نماد انتخاب نشده";$("current").textContent=p?fmt(p,num($("precision").value)):"—";$("quoteStatus").textContent=q?q.source+" · "+q.priceKind+" · "+(fresh(q)?"قیمت تازه":"قیمت قدیمی"):"قیمت زنده موجود نیست";$("cPnl").textContent=fl===null?"—":fmt(fl)+" $";$("cPnl").className="metric "+(fl>=0?"pos":"neg");$("cMargin").textContent=p&&f.qty&&f.lev>0?fmt(p*f.qty/f.lev)+" $":"—";$("cLiq").textContent=liq?fmt(liq,num($("precision").value)):"—";$("cTp").textContent=tv?fmt(tp)+" $ | "+(pct(tp)===null?"—":fmt(pct(tp),2)+"٪"):"—";$("cSl").textContent=sv?fmt(sl)+" $ | "+(pct(sl)===null?"—":fmt(Math.abs(pct(sl)),2)+"٪"):"—";$("cRr").textContent=rr===null?"—":fmt(rr,2)}
+function show(page){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===page));if(page==="dashboard")render();if(page==="open")renderTrades();if(page==="history")renderHistory();if(page==="reports")report()}
+function detail(id){const t=S.trades.find(x=>x.id===id);if(!t)return;S.selected=id;const q=quote(t.symbol),isOpen=t.status==="باز",p=isOpen?(q?q.price:num(t.currentPrice)):num(t.exitPrice),g=isOpen?gross(t,p):num(t.realizedPnl),net=isOpen?g-fees(t):num(t.netRealizedPnl),items=[["وضعیت",t.status],["جهت",t.side],["نوع قرارداد",t.tradeType||"Perpetual"],["قیمت ورود",fmt(t.entryPrice,8)],["قیمت فعلی/خروج",fmt(p,8)],["حجم",fmt(t.quantity,8)],["مارجین",fmt(t.margin)],["اهرم",fmt(t.leverage,2)],["حد سود",fmt(t.takeProfitPrice,8)],["حد ضرر",fmt(t.stopLossPrice,8)],["منبع قیمت",t.priceSource||"—"],["سود/زیان ناخالص",fmt(g)],["سود/زیان خالص",fmt(net)],["بازده نسبت به مارجین",t.margin>0?fmt(net/t.margin*100,2)+"٪":"—"],["ارزش اسمی زنده",fmt(p*t.quantity)],["مارجین اولیه تخمینی",fmt(t.leverage>0?p*t.quantity/t.leverage:t.margin)],["ریسک اولیه",risk(t)===null?"—":fmt(risk(t))],["بازده اولیه",reward(t)===null?"—":fmt(reward(t))],["نسبت ریسک به بازده",ratio(t)===null?"—":fmt(ratio(t),2)],["ریسک باقی‌مانده",risk(t,p)===null?"—":fmt(risk(t,p))],["بازده باقی‌مانده",reward(t,p)===null?"—":fmt(reward(t,p))],["نسبت ریسک به بازده فعلی",ratio(t,p)===null?"—":fmt(ratio(t,p),2)],["کارمزد ورود",fmt(t.entryFee)],["کارمزد خروج",fmt(t.exitFee)],["فاندینگ",fmt(t.fundingFees)],["زمان ثبت",new Date(t.createdAt).toLocaleString("fa-IR")],["زمان بستن",t.closedAt?new Date(t.closedAt).toLocaleString("fa-IR"):"—"]];$("detailBody").innerHTML="<h2>"+esc(t.symbol)+"</h2><div class=detailgrid>"+items.map(x=>"<div class=item><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div><div class=notice>محاسبات بر مبنای قرارداد خطی و حجم برحسب واحد دارایی پایه است. تخمین مارجین و لیکوئید جایگزین مشخصات واقعی صرافی نیست.</div><div class=grid two><div class=field><label>اشتباهات معاملاتی</label><textarea id=dErrors>"+esc(t.errors||"")+"</textarea></div><div class=field><label>تجربیات معامله</label><textarea id=dExp>"+esc(t.experiences||"")+"</textarea></div><div class=field style='grid-column:1/-1'><label>یادداشت‌ها</label><textarea id=dNotes>"+esc(t.notes||"")+"</textarea></div></div><div class=field style='margin-top:10px'><label>تصاویر و فایل‌های پیوست (حداکثر ۲ مگابایت برای هر فایل)</label><input type=file id=files multiple><div id=attachments class=actions>"+(t.attachments||[]).map((a,i)=>"<span class=file>"+esc(a.name||"فایل "+(i+1))+"</span>").join("")+"</div></div><div class=actions style='margin-top:12px'><button id=saveNotes class=primary>ذخیره یادداشت‌ها</button>"+(isOpen?"<button id=close class=bad>بستن معامله با قیمت زنده</button>":"")+"</div>";show("detail");$("saveNotes").onclick=()=>{t.errors=$("dErrors").value;t.experiences=$("dExp").value;t.notes=$("dNotes").value;persist();$("backupMsg").textContent="یادداشت‌ها ذخیره شد."};$("files").onchange=async e=>{t.attachments=t.attachments||[];for(const f of e.target.files){if(f.size>2*1024*1024){alert("حجم هر فایل باید حداکثر ۲ مگابایت باشد.");continue}const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});t.attachments.push({name:f.name,type:f.type,data:data})}persist();detail(id)};if(isOpen)$("close").onclick=()=>closeTrade(t.id)}
+function closeTrade(id){const t=S.trades.find(x=>x.id===id),q=quote(t.symbol);if(!q||!fresh(q)){alert("برای بستن معامله، قیمت زنده و تازه لازم است.");return}if(!confirm("معامله "+t.symbol+" با قیمت "+fmt(q.price,8)+" بسته شود؟"))return;t.exitPrice=q.price;t.closedAt=now();t.closeReason="بستن دستی";t.realizedPnl=gross(t,q.price);t.netRealizedPnl=t.realizedPnl-fees(t);t.status="بسته";t.currentPrice=q.price;persist();render();show("open")}
+function saveTrade(){const f=values(),q=quote(f.symbol),err=!f.symbol||!f.entry||!f.qty?"نماد، قیمت ورود و حجم معتبر لازم است.":f.sl>0&&(f.side==="فروش"?f.sl<=f.entry:f.sl>=f.entry)?"حد ضرر برای جهت انتخاب‌شده معتبر نیست.":f.tp>0&&(f.side==="فروش"?f.tp>=f.entry:f.tp<=f.entry)?"حد سود برای جهت انتخاب‌شده معتبر نیست.":[f.feeIn,f.feeOut,f.funding].some(x=>x<0)?"کارمزد و فاندینگ نمی‌توانند منفی باشند.":$("lev").value.trim()&&f.lev<=0?"اهرم باید بزرگ‌تر از صفر باشد.":!q||!fresh(q)?"برای این نماد قیمت زنده و تازه دریافت نشده است؛ معامله ذخیره نشد.":"";if(err){$("formMessage").textContent=err;return}const t={id:crypto.randomUUID(),symbol:norm(f.symbol),side:f.side,tradeType:"Perpetual",entryPrice:f.entry,exitPrice:0,quantity:f.qty,margin:f.margin,leverage:f.lev,entryFee:f.feeIn,exitFee:f.feeOut,fundingFees:f.funding,realizedPnl:0,netRealizedPnl:0,closeReason:"",closedAt:null,errors:"",experiences:"",notes:"",attachments:[],currentPrice:q.price,priceUpdatedAt:q.updatedAt,priceSource:q.source+" / "+q.priceKind,takeProfitPrice:f.tp,stopLossPrice:f.sl,createdAt:now(),status:"باز"};S.trades.unshift(t);persist();resetForm();render();$("tradeForm").classList.add("hidden");$("tradeList").classList.remove("hidden")}
+function resetForm(){["symbol","entry","qty","tp","sl"].forEach(x=>$(x).value="");["margin","lev","feeIn","feeOut","funding"].forEach((x,i)=>$(x).value=["100","1","0","0","0"][i]);$("side").value="خرید";$("formMessage").textContent="";calc()}
+function bind(){document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>show(b.dataset.page));$("refresh").onclick=refresh;$("search").oninput=renderQuotes;$("new").onclick=()=>{$("tradeForm").classList.remove("hidden");$("tradeList").classList.add("hidden");resetForm()};$("cancel").onclick=()=>{$("tradeForm").classList.add("hidden");$("tradeList").classList.remove("hidden")};["symbol","side","entry","qty","margin","lev","tp","sl","feeIn","feeOut","funding","precision"].forEach(id=>$(id).addEventListener("input",calc));$("usePrice").onclick=()=>{const q=quote($("symbol").value);if(q&&fresh(q)){$("entry").value=q.price;calc()}else $("formMessage").textContent="قیمت زنده تازه در دسترس نیست."};$("calcQty").onclick=()=>{const f=values();if(f.margin>0&&f.lev>0)$("qty").value=f.margin*f.lev;calc()};$("save").onclick=saveTrade;$("back").onclick=()=>show("open");$("apply").onclick=report;["daily","weekly","monthly"].forEach(k=>["Target","Actual"].forEach(s=>$(k+s).oninput=()=>{S.goals[k+s]=num($(k+s).value);persist();renderGoals(k)}));$("export").onclick=()=>{const b=new Blob([JSON.stringify({version:1,trades:S.trades,settings:S.settings,goals:S.goals,exportedAt:now()},null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="journal-trade-backup.json";a.click();URL.revokeObjectURL(u)};$("import").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.trades))throw Error("فایل معتبر نیست");if(!confirm("اطلاعات فعلی با نسخه پشتیبان جایگزین شود؟"))return;S.trades=x.trades;S.settings=Object.assign(S.settings,x.settings||{});S.goals=Object.assign(S.goals,x.goals||{});persist();location.reload()}catch(err){$("backupMsg").textContent="بازیابی ناموفق: "+err.message}};$("settingPrecision").value=S.settings.precision;S.settings.interval=5;$("interval").value="5";$("settingPrecision").onchange=e=>{S.settings.precision=num(e.target.value);persist()};}
+
+const LBANK_API="https://openapi.lbank.com";
+let lbankSymbols=[],lbankSelected="",lbankChartResize=null;
+function lbankRows(payload){if(Array.isArray(payload))return payload;if(payload&&Array.isArray(payload.data))return payload.data;if(payload&&Array.isArray(payload.data?.list))return payload.data.list;if(payload&&Array.isArray(payload.list))return payload.list;return []}
+async function lbankPost(path,body){const res=await fetch(LBANK_API+path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});if(!res.ok)throw Error("LBank HTTP "+res.status);const json=await res.json();if(json.code!==undefined&&String(json.code)!=="200")throw Error(json.message||json.msg||"پاسخ نامعتبر LBank (code: "+json.code+")");return json}
+function lbankSymbolCode(s){return String(s||"").replace(/[_-]/g,"").toUpperCase()}
+function lbankRenderSymbols(){const q=norm($("lbankSymbolSearch").value),rows=lbankSymbols.filter(x=>{const s=String(x.symbol||"");return !q||norm(s).includes(q)||norm(x.baseCoin||"").includes(q)||norm(x.quoteCoin||"").includes(q)}).slice(0,60);$("lbankSymbolResults").innerHTML=rows.map(x=>{const s=String(x.symbol||"");return "<button type='button' class='lbank-symbol-button "+(s===lbankSelected?"active":"")+"' data-lbank-symbol='"+esc(s)+"'><b>"+esc(lbankSymbolCode(s))+"</b><small>"+esc((x.baseCoin||"")+" / "+(x.quoteCoin||"")+" · "+(x.category||$("lbankCategory").value))+"</small></button>"}).join("")||"<div class='empty muted'>نمادی با این عبارت پیدا نشد.</div>";$("lbankSymbolResults").querySelectorAll("[data-lbank-symbol]").forEach(b=>b.onclick=()=>lbankSelectSymbol(b.dataset.lbankSymbol))}
+async function lbankLoadSymbols(){const cat=$("lbankCategory").value;$("lbankChartStatus").textContent="در حال دریافت فهرست نمادها از LBank…";$("lbankSymbolResults").innerHTML="<div class='empty'>در حال دریافت نمادها…</div>";try{const data=lbankRows(await lbankPost("/api/v3/market/symbols",{category:cat}));lbankSymbols=data.filter(x=>x&&x.symbol&&(x.status===undefined||String(x.status).toLowerCase()==="online")&&(x.state===undefined||Number(x.state)===1));lbankSymbols.sort((a,b)=>String(a.symbol).localeCompare(String(b.symbol)));lbankRenderSymbols();$("lbankChartStatus").textContent=lbankSymbols.length+" نماد فعال از LBank دریافت شد."}catch(e){$("lbankChartStatus").textContent="دریافت نمادها ناموفق بود: "+e.message;$("lbankSymbolResults").innerHTML="<div class='empty'>ارتباط با API عمومی LBank برقرار نشد. ممکن است محدودیت شبکه یا CORS وجود داشته باشد.</div>"}}
+function lbankDrawCandles(rows){const host=$("lbankChartCanvas"),w=host.clientWidth||900,h=440,dpr=window.devicePixelRatio||1;host.innerHTML="";const canvas=document.createElement("canvas");canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width="100%";canvas.style.height=h+"px";host.appendChild(canvas);const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);const pad={l:12,r:78,t:18,b:26},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;const data=rows.map(x=>({time:Number(x.timestamp??x.ts??x[0]),open:Number(x.open??x[1]),high:Number(x.high??x[2]),low:Number(x.low??x[3]),close:Number(x.close??x[4])})).filter(x=>[x.open,x.high,x.low,x.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time);if(!data.length){host.innerHTML="<div class='empty'>داده کندل برای این نماد موجود نیست.</div>";return}const min=Math.min(...data.map(x=>x.low)),max=Math.max(...data.map(x=>x.high)),range=max-min||1,y=v=>pad.t+(max-v)/range*ch;ctx.font="11px Tahoma";ctx.strokeStyle="#263750";ctx.fillStyle="#91a2ba";for(let i=0;i<=5;i++){const yy=pad.t+ch*i/5,val=max-range*i/5;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillText(val.toPrecision(7),w-pad.r+6,yy+4)}const step=cw/data.length,bw=Math.max(1,Math.min(12,step*.68));data.forEach((x,i)=>{const xx=pad.l+i*step+step/2,up=x.close>=x.open,col=up?"#16c784":"#ea5b68";ctx.strokeStyle=col;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(xx,y(x.high));ctx.lineTo(xx,y(x.low));ctx.stroke();const top=y(Math.max(x.open,x.close)),bottom=y(Math.min(x.open,x.close));ctx.fillRect(xx-bw/2,top,bw,Math.max(1,bottom-top))});ctx.fillStyle="#91a2ba";ctx.fillText(new Date(data[0].time<1e12?data[0].time*1000:data[0].time).toLocaleDateString("fa-IR"),pad.l,h-7);ctx.fillText(new Date(data[data.length-1].time<1e12?data[data.length-1].time*1000:data[data.length-1].time).toLocaleDateString("fa-IR"),Math.max(pad.l,w-pad.r-90),h-7)}
+async function lbankLoadChart(){if(!lbankSelected)return;const cat=$("lbankCategory").value,interval=$("lbankInterval").value;$("lbankSelectedSymbol").textContent=lbankSymbolCode(lbankSelected)+" · "+(cat==="linear"?"فیوچرز":"اسپات");$("lbankChartStatus").textContent="در حال دریافت کندل‌های واقعی از LBank…";$("lbankChartCanvas").innerHTML="<div class='empty'>در حال دریافت نمودار…</div>";try{const result=await lbankPost("/api/v3/market/kline",{category:cat,symbol:lbankSelected,interval,limit:300});const rows=lbankRows(result);if(!rows.length)throw Error("داده کندل دریافت نشد");lbankDrawCandles(rows);$("lbankChartStatus").textContent=rows.length+" کندل از API رسمی LBank · بازه "+interval+" · "+new Date().toLocaleTimeString("fa-IR")}catch(e){$("lbankChartStatus").textContent="دریافت نمودار ناموفق بود: "+e.message;$("lbankChartCanvas").innerHTML="<div class='empty'>نمودار دریافت نشد. اتصال شبکه یا دسترسی مرورگر به API را بررسی کنید.</div>"}}
+function lbankSelectSymbol(symbol){lbankSelected=symbol;lbankRenderSymbols();lbankLoadChart()}
+function bindLbankChart(){$("lbankSymbolSearch").oninput=lbankRenderSymbols;$("lbankCategory").onchange=()=>{lbankSelected="";$("lbankSelectedSymbol").textContent="نمادی انتخاب نشده";$("lbankChartCanvas").innerHTML="<div class='empty'>بازار جدید را جست‌وجو و نماد را انتخاب کنید.</div>";lbankLoadSymbols()};$("lbankInterval").onchange=lbankLoadChart;$("lbankReloadChart").onclick=lbankLoadChart;document.querySelector('[data-page="lbankChart"]').addEventListener("click",()=>{if(!lbankSymbols.length)lbankLoadSymbols()});window.addEventListener("resize",()=>{if(lbankSelected)lbankLoadChart()});}
+function init(){load();bind();bindLbankChart();["daily","weekly","monthly"].forEach(k=>{["Target","Actual"].forEach(s=>$(k+s).value=S.goals[k+s]);renderGoals(k)});$("symbols").innerHTML=[...new Set(S.trades.map(t=>t.symbol))].map(s=>"<option value='"+esc(s)+"'>").join("");render();startLbankStream();refresh();S.timer=setInterval(refresh,PRICE_REFRESH_MS);setInterval(renderQuotes,1000)}
+init();
+</script></body></html>

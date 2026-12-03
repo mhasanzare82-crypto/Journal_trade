@@ -1,0 +1,71 @@
+name: Build and Deploy Web App
+on:
+  pull_request:
+    branches: [ feature/web-version ]
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy-web.yml'
+  push:
+    branches: [ feature/web-version ]
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Queue Pages deployments so two runs cannot cancel or overtake each other.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate web application JavaScript
+        run: node web/check.js
+      - name: Verify static entry point
+        run: test -s web/index.html
+
+  upload:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/feature/web-version'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload web application
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/feature/web-version'
+    needs: upload
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
