@@ -62,6 +62,30 @@ public sealed class MainViewModel : INotifyPropertyChanged
         set { _statisticsEndDate = value; OnPropertyChanged(); }
     }
 
+
+    public bool IsTradesListVisible { get; private set; } = true;
+    public bool IsNewTradePageVisible { get; private set; }
+    public ICommand ShowNewTradeCommand { get; }
+    public ICommand BackToTradesCommand { get; }
+
+    public string TakeProfitPrice { get; set; } = string.Empty;
+    public string StopLossPrice { get; set; } = string.Empty;
+    public string LiquidationPercent { get; set; } = string.Empty;
+    public string LiquidationPrice { get; set; } = string.Empty;
+    public string StopLossUsd { get; set; } = string.Empty;
+    public string StopLossPercent { get; set; } = string.Empty;
+    public string TakeProfitUsd { get; set; } = string.Empty;
+    public string TakeProfitPercent { get; set; } = string.Empty;
+    public string TotalPnl { get; set; } = string.Empty;
+    public string LiveRiskReward { get; set; } = string.Empty;
+    public string InitialRiskReward { get; set; } = string.Empty;
+    public string CurrentRiskReward { get; set; } = string.Empty;
+    public string Volume { get; set; } = string.Empty;
+    public string CurrentPrice { get; set; } = string.Empty;
+    public string EntryPrice { get; set; } = string.Empty;
+    public string Margin { get; set; } = string.Empty;
+    public string Leverage { get; set; } = string.Empty;
+
     public ObservableCollection<MarketQuote> Quotes { get; } = new();
     public ICollectionView FilteredQuotes { get; }
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -75,10 +99,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
             q.Symbol.Contains(Search, StringComparison.OrdinalIgnoreCase) || q.Description.Contains(Search, StringComparison.OrdinalIgnoreCase) ||
             q.Source.Contains(Search, StringComparison.OrdinalIgnoreCase));
         RefreshCommand = new RelayCommand(async _ => await RefreshAsync(), _ => !_loading);
+        ShowNewTradeCommand = new RelayCommand(_ => SetTradePage(true));
+        BackToTradesCommand = new RelayCommand(_ => SetTradePage(false));
         _timer.Tick += async (_, _) => await RefreshAsync();
         _timer.Start();
         _ = RefreshAsync();
     }
+    private void SetTradePage(bool showNewTradePage)
+    {
+        IsNewTradePageVisible = showNewTradePage;
+        IsTradesListVisible = !showNewTradePage;
+        OnPropertyChanged(nameof(IsNewTradePageVisible));
+        OnPropertyChanged(nameof(IsTradesListVisible));
+    }
+
     private async Task RefreshAsync()
     {
         if (_loading) return;
