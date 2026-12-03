@@ -109,29 +109,171 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand AddFontCommand { get; }
     public ICommand RefreshCommand { get; }
 
-    public string TakeProfitPrice { get; set; } = "";
-    public string StopLossPrice { get; set; } = "";
-    public string LiquidationPercent { get; set; } = "";
-    public string LiquidationPrice { get; set; } = "";
-    public string StopLossUsd { get; set; } = "";
-    public string StopLossPercent { get; set; } = "";
-    public string TakeProfitUsd { get; set; } = "";
-    public string TakeProfitPercent { get; set; } = "";
-    public string TotalPnl { get; set; } = "";
-    public string LiveRiskReward { get; set; } = "";
-    public string InitialRiskReward { get; set; } = "";
-    public string CurrentRiskReward { get; set; } = "";
-    public string Volume { get; set; } = "";
-    public string CurrentPrice { get; set; } = "";
-    public string EntryPrice { get; set; } = "";
-    public string Margin { get; set; } = "";
-    public string Leverage { get; set; } = "";
-    public string EntryFee { get; set; } = "";
-    public string ExitFee { get; set; } = "";
-    public string FundingFees { get; set; } = "";
+    private MarketQuote? _activeTradeQuote;
+    private bool _entryPriceManuallyEdited;
+    private bool _updatingEntryPriceFromQuote;
+    private string _takeProfitPrice = "", _stopLossPrice = "", _volume = "", _entryPrice = "";
+    private string _leverage = "", _entryFee = "", _exitFee = "", _fundingFees = "", _margin = "";
 
-    public string TradeSymbol { get => _tradeSymbol; set { _tradeSymbol = value; OnPropertyChanged(); } }
-    public string TradeSide { get => _tradeSide; set { _tradeSide = value; OnPropertyChanged(); } }
+    public string TakeProfitPrice { get => _takeProfitPrice; set => SetFormValue(ref _takeProfitPrice, value); }
+    public string StopLossPrice { get => _stopLossPrice; set => SetFormValue(ref _stopLossPrice, value); }
+    public string Volume { get => _volume; set => SetFormValue(ref _volume, value); }
+    public string Leverage { get => _leverage; set => SetFormValue(ref _leverage, value); }
+    public string EntryFee { get => _entryFee; set => SetFormValue(ref _entryFee, value); }
+    public string ExitFee { get => _exitFee; set => SetFormValue(ref _exitFee, value); }
+    public string FundingFees { get => _fundingFees; set => SetFormValue(ref _fundingFees, value); }
+    public string EntryPrice
+    {
+        get => _entryPrice;
+        set
+        {
+            var next = value ?? "";
+            if (_entryPrice == next) return;
+            _entryPrice = next;
+            if (!_updatingEntryPriceFromQuote) _entryPriceManuallyEdited = true;
+            OnPropertyChanged();
+            RecalculateTradeForm();
+        }
+    }
+
+    // Read-only live values. Cached/stale quotes are deliberately excluded.
+    public string CurrentPrice => _activeTradeQuote is { Price: > 0 } q
+        ? q.Price.ToString("0.################", CultureInfo.InvariantCulture) : "";
+    public string LiveQuoteStatus => _activeTradeQuote is null
+        ? "قیمت زنده این نماد در دسترس نیست"
+        : $"{_activeTradeQuote.Source} | {_activeTradeQuote.PriceKind} | { _activeTradeQuote.UpdatedAt.ToLocalTime():HH:mm:ss}";
+    public string Margin => TryFormValue(CurrentPrice, out var market) &&
+                            TryFormValue(Volume, out var qty) && qty > 0 &&
+                            TryFormValue(Leverage, out var lev) && lev > 0
+        ? (market * qty / lev).ToString("0.####", CultureInfo.InvariantCulture) : "";
+    public string LiquidationPercent => TryFormValue(Leverage, out var lev) && lev > 1
+        ? (100m / lev).ToString("0.##", CultureInfo.InvariantCulture) : "";
+    public string LiquidationPrice
+    {
+        get
+        {
+            if (!TryFormValue(EntryPrice, out var entry) || entry <= 0 ||
+                !TryFormValue(Leverage, out var lev) || lev <= 1) return "";
+            var factor = 1m / lev;
+            var price = TradeSide == "فروش" ? entry * (1m + factor) : entry * (1m - factor);
+            return price.ToString("0.################", CultureInfo.InvariantCulture);
+        }
+    }
+    public string StopLossUsd => CalculateLiveLevelPnl(StopLossPrice);
+    public string TakeProfitUsd => CalculateLiveLevelPnl(TakeProfitPrice);
+    public string StopLossPercent => CalculateLiveLevelPercent(StopLossPrice);
+    public string TakeProfitPercent => CalculateLiveLevelPercent(TakeProfitPrice);
+    public string TotalPnl => CalculateFormPnl();
+    public string InitialRiskReward => CalculateRiskReward(EntryPrice);
+    public string CurrentRiskReward => CalculateRiskReward(CurrentPrice);
+    public string LiveRiskReward => CurrentRiskReward;
+
+    public string TradeSymbol
+    {
+        get => _tradeSymbol;
+        set
+        {
+            var next = value ?? "";
+            if (_tradeSymbol == next) return;
+            _tradeSymbol = next;
+            _entryPriceManuallyEdited = false;
+            OnPropertyChanged();
+            UpdateLiveTradeFormQuote();
+        }
+    }
+    public string TradeSide
+    {
+        get => _tradeSide;
+        set
+        {
+            var next = value ?? "خرید";
+            if (_tradeSide == next) return;
+            _tradeSide = next;
+            OnPropertyChanged();
+            RecalculateTradeForm();
+        }
+    }
+
+    private void SetFormValue(ref string field, string? value, [CallerMemberName] string propertyName = "")
+    {
+        var next = value ?? "";
+        if (field == next) return;
+        field = next;
+        OnPropertyChanged(propertyName);
+        RecalculateTradeForm();
+    }
+
+    private static bool TryFormValue(string value, out decimal amount) =>
+        TryParseAmount(value, out amount);
+
+    private decimal FormDirection => TradeSide == "فروش" ? -1m : 1m;
+
+    private string CalculateFormPnl()
+    {
+        if (!TryFormValue(CurrentPrice, out var market) || market <= 0 ||
+            !TryFormValue(EntryPrice, out var entry) || entry <= 0 ||
+            !TryFormValue(Volume, out var quantity) || quantity <= 0) return "";
+        var pnl = (market - entry) * quantity * FormDirection
+                  - ParseOptional(EntryFee) - ParseOptional(ExitFee) - ParseOptional(FundingFees);
+        return pnl.ToString("0.####", CultureInfo.InvariantCulture);
+    }
+
+    private string CalculateLiveLevelPnl(string levelText)
+    {
+        if (!TryFormValue(CurrentPrice, out var market) || market <= 0 ||
+            !TryFormValue(levelText, out var level) || level <= 0 ||
+            !TryFormValue(Volume, out var quantity) || quantity <= 0) return "";
+        var pnl = (level - market) * quantity * FormDirection;
+        return pnl.ToString("0.####", CultureInfo.InvariantCulture);
+    }
+
+    private string CalculateLiveLevelPercent(string levelText)
+    {
+        if (!TryFormValue(CurrentPrice, out var market) || market <= 0 ||
+            !TryFormValue(levelText, out var level) || level <= 0) return "";
+        return (Math.Abs(level - market) / market * 100m).ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    private string CalculateRiskReward(string referencePrice)
+    {
+        if (!TryFormValue(referencePrice, out var reference) || reference <= 0 ||
+            !TryFormValue(StopLossPrice, out var stop) || stop <= 0 ||
+            !TryFormValue(TakeProfitPrice, out var target) || target <= 0) return "";
+        var risk = Math.Abs(reference - stop);
+        var reward = Math.Abs(target - reference);
+        if (risk <= 0) return "";
+        return (reward / risk).ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    private void RecalculateTradeForm()
+    {
+        OnPropertyChanged(nameof(CurrentPrice));
+        OnPropertyChanged(nameof(LiveQuoteStatus));
+        OnPropertyChanged(nameof(Margin));
+        OnPropertyChanged(nameof(LiquidationPercent));
+        OnPropertyChanged(nameof(LiquidationPrice));
+        OnPropertyChanged(nameof(StopLossUsd));
+        OnPropertyChanged(nameof(StopLossPercent));
+        OnPropertyChanged(nameof(TakeProfitUsd));
+        OnPropertyChanged(nameof(TakeProfitPercent));
+        OnPropertyChanged(nameof(TotalPnl));
+        OnPropertyChanged(nameof(InitialRiskReward));
+        OnPropertyChanged(nameof(CurrentRiskReward));
+        OnPropertyChanged(nameof(LiveRiskReward));
+    }
+
+    private void UpdateLiveTradeFormQuote()
+    {
+        _activeTradeQuote = FindQuote(TradeSymbol);
+        if (!_entryPriceManuallyEdited && _activeTradeQuote is { Price: > 0 })
+        {
+            _updatingEntryPriceFromQuote = true;
+            _entryPrice = _activeTradeQuote.Price.ToString("0.################", CultureInfo.InvariantCulture);
+            _updatingEntryPriceFromQuote = false;
+            OnPropertyChanged(nameof(EntryPrice));
+        }
+        RecalculateTradeForm();
+    }
     public string SelectedFontName { get => _selectedFontName; private set { _selectedFontName = value; OnPropertyChanged(); } }
     public TradeRecord? SelectedTrade { get => _selectedTrade; private set { _selectedTrade = value; OnPropertyChanged(); OnPropertyChanged(nameof(SelectedTradeSummary)); } }
     public string SelectedTradeSummary => SelectedTrade is null ? "" :
@@ -290,9 +432,23 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void ClearTradeForm()
     {
-        TradeSymbol = ""; EntryPrice = ""; Volume = ""; Margin = ""; Leverage = "";
-        EntryFee = ""; ExitFee = ""; FundingFees = "";
-        CurrentPrice = ""; TakeProfitPrice = ""; StopLossPrice = "";
+        TradeSymbol = "";
+        _entryPriceManuallyEdited = false;
+        _updatingEntryPriceFromQuote = true;
+        _entryPrice = "";
+        _updatingEntryPriceFromQuote = false;
+        _volume = ""; _leverage = ""; _entryFee = ""; _exitFee = ""; _fundingFees = "";
+        _takeProfitPrice = ""; _stopLossPrice = "";
+        _activeTradeQuote = null;
+        OnPropertyChanged(nameof(EntryPrice));
+        OnPropertyChanged(nameof(Volume));
+        OnPropertyChanged(nameof(Leverage));
+        OnPropertyChanged(nameof(EntryFee));
+        OnPropertyChanged(nameof(ExitFee));
+        OnPropertyChanged(nameof(FundingFees));
+        OnPropertyChanged(nameof(TakeProfitPrice));
+        OnPropertyChanged(nameof(StopLossPrice));
+        RecalculateTradeForm();
     }
 
     private void OpenTradeDetails(TradeRecord? trade)
@@ -517,6 +673,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                         AssetSymbols.Add(symbol);
                     PersistQuotes();
                     Search = Search;
+                    UpdateLiveTradeFormQuote();
                     foreach (var trade in OpenTrades)
                     {
                         var quote = FindQuote(trade.Symbol);
