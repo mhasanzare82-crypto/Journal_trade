@@ -47,6 +47,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         BackToTradesCommand = new RelayCommand(_ => SetTradePage(false));
         SaveTradeCommand = new RelayCommand(_ => SaveTrade());
         OpenTradeDetailsCommand = new RelayCommand(p => OpenTradeDetails(p as TradeRecord));
+        CloseTradeCommand = new RelayCommand(_ => CloseSelectedTrade());
+        SaveTradeNotesCommand = new RelayCommand(_ => SaveSelectedTradeNotes());
         BackFromTradeDetailsCommand = new RelayCommand(_ => SetTradeDetails(false));
         AddFontCommand = new RelayCommand(_ => AddFont());
         _timer.Tick += async (_, _) => await RefreshAsync();
@@ -57,6 +59,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<MarketQuote> Quotes { get; } = new();
     public ObservableCollection<MarketQuote> FilteredQuotes { get; }
     public ObservableCollection<TradeRecord> OpenTrades { get; } = new();
+    public ObservableCollection<TradeRecord> ClosedTrades { get; } = new();
     public ObservableCollection<string> AssetSymbols { get; } = new();
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -90,6 +93,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand BackToTradesCommand { get; }
     public ICommand SaveTradeCommand { get; }
     public ICommand OpenTradeDetailsCommand { get; }
+    public ICommand CloseTradeCommand { get; }
+    public ICommand SaveTradeNotesCommand { get; }
     public ICommand BackFromTradeDetailsCommand { get; }
     public ICommand AddFontCommand { get; }
     public ICommand RefreshCommand { get; }
@@ -115,7 +120,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string TradeSymbol { get => _tradeSymbol; set { _tradeSymbol = value; OnPropertyChanged(); } }
     public string TradeSide { get => _tradeSide; set { _tradeSide = value; OnPropertyChanged(); } }
     public string SelectedFontName { get => _selectedFontName; private set { _selectedFontName = value; OnPropertyChanged(); } }
-    public TradeRecord? SelectedTrade { get => _selectedTrade; private set { _selectedTrade = value; OnPropertyChanged(); } }
+    public TradeRecord? SelectedTrade { get => _selectedTrade; private set { _selectedTrade = value; OnPropertyChanged(); OnPropertyChanged(nameof(SelectedTradeSummary)); } }
+    public string SelectedTradeSummary => SelectedTrade is null ? "" :
+        $"{SelectedTrade.Symbol} | {SelectedTrade.Side} | {(SelectedTrade.IsQuoteFresh ? "قیمت تازه" : "قیمت قدیمی/ناموجود")}";
+    public string DetailErrors { get; set; } = "";
+    public string DetailExperiences { get; set; } = "";
+    public string DetailNotes { get; set; } = "";
     public string Status { get => _status; private set { _status = value; OnPropertyChanged(); } }
     public string Search
     {
@@ -207,7 +217,49 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (trade is null) return;
         SelectedTrade = trade;
+        DetailErrors = trade.Errors;
+        DetailExperiences = trade.Experiences;
+        DetailNotes = trade.Notes;
+        OnPropertyChanged(nameof(DetailErrors));
+        OnPropertyChanged(nameof(DetailExperiences));
+        OnPropertyChanged(nameof(DetailNotes));
         SetTradeDetails(true);
+    }
+
+    private void CloseSelectedTrade()
+    {
+        var trade = SelectedTrade;
+        if (trade is null || trade.Status != "باز") return;
+
+        var quote = FindQuote(trade.Symbol);
+        if (quote is null)
+        {
+            Status = "برای بستن معامله، قیمت زنده و معتبر این قرارداد در دسترس نیست.";
+            return;
+        }
+
+        try
+        {
+            trade.Close(quote.Price, DateTime.Now, "بستن دستی");
+            trade.PriceUpdatedAt = quote.UpdatedAt;
+            trade.PriceSource = quote.Source + " / " + quote.PriceKind;
+            OpenTrades.Remove(trade);
+            ClosedTrades.Insert(0, trade);
+            PersistTrades();
+            OnPropertyChanged(nameof(SelectedTradeSummary));
+            Status = $"معامله {trade.Symbol} با قیمت خروج {trade.ExitPrice:N8} بسته شد. سود/زیان تحقق‌یافته خالص: {trade.NetRealizedPnl:N4}";
+        }
+        catch (Exception ex) { Status = "بستن معامله ناموفق بود: " + ex.Message; }
+    }
+
+    private void SaveSelectedTradeNotes()
+    {
+        if (SelectedTrade is null) return;
+        SelectedTrade.Errors = DetailErrors;
+        SelectedTrade.Experiences = DetailExperiences;
+        SelectedTrade.Notes = DetailNotes;
+        PersistTrades();
+        Status = "اشتباهات، تجربیات و یادداشت‌های معامله ذخیره شد.";
     }
 
     private void AddFont()
@@ -277,13 +329,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (!File.Exists(_tradesFile)) return;
             var trades = JsonSerializer.Deserialize<List<TradeRecord>>(File.ReadAllText(_tradesFile)) ?? [];
             foreach (var trade in trades.Where(t => t.Status == "باز")) OpenTrades.Add(trade);
+            foreach (var trade in trades.Where(t => t.Status != "باز")) ClosedTrades.Add(trade);
         }
         catch (Exception ex) { Status = "خواندن معاملات ذخیره‌شده ناموفق بود: " + ex.Message; }
     }
 
     private void PersistTrades()
     {
-        try { File.WriteAllText(_tradesFile, JsonSerializer.Serialize(OpenTrades.ToList(), new JsonSerializerOptions { WriteIndented = true })); }
+        try { File.WriteAllText(_tradesFile, JsonSerializer.Serialize(OpenTrades.Concat(ClosedTrades).ToList(), new JsonSerializerOptions { WriteIndented = true })); }
         catch (Exception ex) { Status = "ذخیره معاملات ناموفق بود: " + ex.Message; }
     }
 
@@ -316,6 +369,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
                             trade.Recalculate();
                         }
                     }
+                    PersistTrades();
+                    OnPropertyChanged(nameof(SelectedTradeSummary));
                 }
                 Status = data.Count == 0
                     ? "دریافت قیمت از منابع ناموفق بود؛ آخرین داده معتبر حفظ شد."
