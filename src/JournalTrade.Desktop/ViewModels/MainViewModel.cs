@@ -219,7 +219,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Directory.CreateDirectory(fontDirectory);
             var destination = Path.Combine(fontDirectory, Path.GetFileName(dialog.FileName));
             File.Copy(dialog.FileName, destination, true);
-            var family = new System.Windows.Media.FontFamily(new Uri(destination));
+            var family = CreateFontFamily(destination);
             Application.Current.MainWindow.FontFamily = family;
             _selectedFontPath = destination;
             SelectedFontName = Path.GetFileName(dialog.FileName);
@@ -238,12 +238,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (settings?.FontPath is not { Length: > 0 } path || !File.Exists(path)) return;
             Application.Current.Dispatcher.BeginInvoke(() =>
             {
-                Application.Current.MainWindow.FontFamily = new System.Windows.Media.FontFamily(new Uri(path));
+                Application.Current.MainWindow.FontFamily = CreateFontFamily(path);
                 _selectedFontPath = path;
                 SelectedFontName = Path.GetFileName(path);
             });
         }
         catch { /* Invalid optional settings must not prevent startup. */ }
+    }
+
+    private static System.Windows.Media.FontFamily CreateFontFamily(string fontPath)
+    {
+        var glyph = new System.Windows.Media.GlyphTypeface(new Uri(fontPath, UriKind.Absolute));
+        var familyName = glyph.FamilyNames.Values.FirstOrDefault() ?? Path.GetFileNameWithoutExtension(fontPath);
+        var directory = Path.GetDirectoryName(fontPath)!;
+        var baseUri = new Uri(directory + Path.DirectorySeparatorChar, UriKind.Absolute);
+        return new System.Windows.Media.FontFamily(baseUri, $"./#{familyName}");
     }
 
     private void PersistSettings()
