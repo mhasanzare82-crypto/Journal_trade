@@ -677,7 +677,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
                         AssetSymbols.Add(symbol);
                     PersistQuotes();
                     Search = Search;
-                    UpdateLiveTradeFormQuote();
                     foreach (var trade in OpenTrades)
                     {
                         var quote = FindQuote(trade.Symbol);
@@ -692,6 +691,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
                     PersistTrades();
                     OnPropertyChanged(nameof(SelectedTradeSummary));
                 }
+                // Clear the form's live quote when the last known quote has become stale.
+                UpdateLiveTradeFormQuote();
+                foreach (var trade in OpenTrades) trade.NotifyQuoteFreshness();
+                OnPropertyChanged(nameof(SelectedTradeSummary));
                 Status = data.Count == 0
                     ? "دریافت قیمت از منابع ناموفق بود؛ آخرین داده معتبر حفظ شد."
                     : $"{data.Count:N0} قیمت دریافت شد | آخرین به‌روزرسانی: {DateTime.Now:HH:mm:ss} | فاصله دریافت شبکه: ۵ ثانیه";
