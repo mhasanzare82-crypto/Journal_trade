@@ -670,11 +670,25 @@ public sealed class MainViewModel : INotifyPropertyChanged
             {
                 if (data.Count > 0)
                 {
-                    Quotes.Clear();
-                    foreach (var quote in data) Quotes.Add(quote);
+                    // Keep the last known quote from a provider that temporarily failed.
+                    // Quotes not refreshed in this cycle are retained as stale cache entries.
+                    foreach (var cachedQuote in Quotes)
+                        cachedQuote.Status = "Cached — stale";
+
+                    foreach (var quote in data)
+                    {
+                        var existing = Quotes.FirstOrDefault(q =>
+                            NormalizeSymbol(q.Symbol) == NormalizeSymbol(quote.Symbol) &&
+                            q.Source.Equals(quote.Source, StringComparison.OrdinalIgnoreCase));
+                        if (existing is not null) Quotes.Remove(existing);
+                        Quotes.Add(quote);
+                    }
+
                     AssetSymbols.Clear();
-                    foreach (var symbol in Quotes.Select(q => q.Symbol).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s => s))
+                    foreach (var symbol in Quotes.Select(q => q.Symbol)
+                                 .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s => s))
                         AssetSymbols.Add(symbol);
+
                     PersistQuotes();
                     Search = Search;
                     foreach (var trade in OpenTrades)
