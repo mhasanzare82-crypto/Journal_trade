@@ -245,6 +245,7 @@
                                                         <TextBlock Text="{Binding Leverage, StringFormat='اهرم: {0:N2}x'}" Foreground="#475569"/>
                                                         <TextBlock Text="{Binding Margin, StringFormat='مارجین: {0:N2}'}" Foreground="#475569"/>
                                                         <TextBlock Text="{Binding PriceSource}" Foreground="#64748B" FontSize="11"/>
+                                                        <TextBlock Text="{Binding QuoteStatus}" Foreground="#92400E" FontSize="11"/>
                                                         <TextBlock Text="{Binding TakeProfitPrice, StringFormat='حد سود: {0:N5}'}" Foreground="#15803D"/>
                                                         <TextBlock Text="{Binding StopLossPrice, StringFormat='حد ضرر: {0:N5}'}" Foreground="#B91C1C"/>
                                                     </StackPanel>
