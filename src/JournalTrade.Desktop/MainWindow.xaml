@@ -1,0 +1,17 @@
+<Window x:Class="JournalTrade.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Journal Trade | Market Monitor" Height="720" Width="1120" MinHeight="520" MinWidth="800" Background="#F4F7FB" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen">
+  <Grid Margin="22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel Grid.Row="0" Margin="0,0,0,18"><StackPanel><TextBlock Text="Journal Trade" FontSize="27" FontWeight="Bold" Foreground="#172554"/><TextBlock Text="نمایش قیمت بازار از LBank و BiQuote" FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/></StackPanel><Button Content="به‌روزرسانی" Command="{Binding RefreshCommand}" DockPanel.Dock="Left" Padding="20,10" Background="#2563EB" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand"/></DockPanel>
+    <Border Grid.Row="1" Background="White" CornerRadius="10" Padding="12" Margin="0,0,0,12"><DockPanel><TextBlock Text="جست‌وجو:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#475569"/><TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Height="32" Padding="8,5" BorderBrush="#CBD5E1" VerticalContentAlignment="Center"/></DockPanel></Border>
+    <DataGrid Grid.Row="2" ItemsSource="{Binding FilteredQuotes}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" Background="White" BorderBrush="#E2E8F0" RowHeight="42" ColumnHeaderHeight="42" FontSize="13">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="نماد" Binding="{Binding Symbol}" Width="1.2*"/>
+        <DataGridTextColumn Header="توضیحات" Binding="{Binding Description}" Width="2*"/>
+        <DataGridTextColumn Header="منبع" Binding="{Binding Source}" Width="*"/>
+        <DataGridTextColumn Header="قیمت" Binding="{Binding Price, StringFormat=N8}" Width="1.4*"/>
+        <DataGridTextColumn Header="واحد" Binding="{Binding Currency}" Width="*"/>
+        <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="1.5*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <TextBlock Grid.Row="3" Text="{Binding Status}" Foreground="#475569" Margin="2,12,2,0" FontSize="12"/>
+  </Grid>
+</Window>
