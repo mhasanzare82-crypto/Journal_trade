@@ -74,6 +74,51 @@
                                 </StackPanel>
                             </Border>
                         </UniformGrid>
+                        <Border Background="White" CornerRadius="10" Padding="16"
+                                BorderBrush="#E2E8F0" BorderThickness="1" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="آمار حساب" FontSize="20" FontWeight="Bold"
+                                           Foreground="#172554" Margin="0,0,0,12"/>
+                                <TextBlock Text="انتخاب بازه زمانی" FontSize="13" Foreground="#64748B" Margin="0,0,0,6"/>
+                                <UniformGrid Columns="2" Margin="0,0,0,14">
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="از تاریخ" FontSize="12" Foreground="#64748B" Margin="0,0,0,4"/>
+                                        <DatePicker SelectedDate="{Binding StatisticsStartDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    FlowDirection="LeftToRight" Height="34"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="8,0,0,0">
+                                        <TextBlock Text="تا تاریخ" FontSize="12" Foreground="#64748B" Margin="0,0,0,4"/>
+                                        <DatePicker SelectedDate="{Binding StatisticsEndDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    FlowDirection="LeftToRight" Height="34"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="سود و زیان حساب" FontSize="16" FontWeight="SemiBold"
+                                           Foreground="#1E293B" Margin="0,0,0,10"/>
+                                <UniformGrid Columns="3">
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="0,0,6,0">
+                                        <StackPanel>
+                                            <TextBlock Text="معاملات باز" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="در انتظار ثبت معاملات" Foreground="#94A3B8" FontSize="13"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="3,0">
+                                        <StackPanel>
+                                            <TextBlock Text="معاملات بسته" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="در انتظار ثبت معاملات" Foreground="#94A3B8" FontSize="13"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="6,0,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="سود و زیان کل" Foreground="#64748B" FontSize="12"/>
+                                            <TextBlock Text="در انتظار ثبت معاملات" Foreground="#94A3B8" FontSize="13"
+                                                       FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
                         <Border Background="White" CornerRadius="10" Padding="14"
                                 BorderBrush="#E2E8F0" BorderThickness="1" Margin="0,0,0,16">
                             <StackPanel>
