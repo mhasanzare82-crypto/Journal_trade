@@ -249,7 +249,7 @@
                             </ScrollViewer>
                         </DockPanel>
                     </Grid>
-                    <Grid Visibility="{Binding IsNewTradePageVisible, Converter={StaticResource BoolToVisibility}}">
+                    <Grid x:Name="NewTradePageRoot" PreviewGotKeyboardFocus="RememberFocusedInput" Visibility="{Binding IsNewTradePageVisible, Converter={StaticResource BoolToVisibility}}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
@@ -261,8 +261,12 @@
                             <TextBlock Text="ثبت معامله جدید" FontSize="21" FontWeight="Bold"
                                        Foreground="#172554" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
-                                      HorizontalScrollBarVisibility="Disabled">
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*"/>
+                                <ColumnDefinition Width="220"/>
+                            </Grid.ColumnDefinitions>
+                            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
                                     CornerRadius="10" Padding="12">
                                 <StackPanel>
@@ -403,7 +407,46 @@
                                         Background="#16A34A" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
                                 </StackPanel>
                             </Border>
-                        </ScrollViewer>
+
+                            </ScrollViewer>
+                            <Border Grid.Column="1" Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1"
+                                    CornerRadius="10" Padding="12" Margin="12,0,0,0" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock Text="پنل سریع معامله" FontSize="17" FontWeight="Bold"
+                                               Foreground="#172554" Margin="0,0,0,12"/>
+                                    <TextBlock Text="تغییر درصدی ورودی انتخاب‌شده" FontSize="11" Foreground="#64748B"
+                                               TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                    <Button Content="مثبت ۰٫۱٪" Tag="0.001" Click="AdjustFocusedInput"
+                                            Margin="0,3" Padding="8" Background="#DCFCE7"/>
+                                    <Button Content="منفی ۰٫۱٪" Tag="-0.001" Click="AdjustFocusedInput"
+                                            Margin="0,3" Padding="8" Background="#FEE2E2"/>
+                                    <Button Content="مثبت ۵٪" Tag="0.05" Click="AdjustFocusedInput"
+                                            Margin="0,3" Padding="8"/>
+                                    <Button Content="مثبت ۱۰٪" Tag="0.10" Click="AdjustFocusedInput"
+                                            Margin="0,3" Padding="8"/>
+                                    <Button Content="مثبت ۱۰۰٪" Tag="1.0" Click="AdjustFocusedInput"
+                                            Margin="0,3" Padding="8"/>
+                                    <Separator Margin="0,10"/>
+                                    <Button Content="Reset" Command="{Binding ResetTradeFormCommand}"
+                                            Margin="0,3" Padding="9" Background="#E2E8F0"/>
+                                    <Button Content="قیمت لحظه‌ای" Command="{Binding SetCurrentPriceCommand}"
+                                            Margin="0,3" Padding="9" Background="#DBEAFE"/>
+                                    <Button Content="ثبت معامله" Command="{Binding SaveTradeCommand}"
+                                            Margin="0,3" Padding="9" Background="#16A34A"
+                                            Foreground="White" FontWeight="Bold"/>
+                                    <Separator Margin="0,10"/>
+                                    <TextBlock Text="حرکت بین ورودی‌ها" FontSize="12" Foreground="#64748B"
+                                               Margin="0,0,0,6"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0" Content="قبلی" Click="FocusPreviousInput"
+                                                Margin="0,0,4,0" Padding="7"/>
+                                        <Button Grid.Column="1" Content="بعدی" Click="FocusNextInput"
+                                                Margin="4,0,0,0" Padding="7"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </Grid>
                     <Grid Visibility="{Binding IsTradeDetailsVisible, Converter={StaticResource BoolToVisibility}}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -451,14 +494,11 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Grid>
             </TabItem>
-            <TabItem Header="چارت">
-                <Grid Background="White" Margin="0,12,0,0">
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Text="چارت بازار" FontSize="22" FontWeight="Bold" Foreground="#172554" HorizontalAlignment="Center"/>
-                        <TextBlock Text="ساختار تب چارت اضافه شده است؛ انتخاب نوع نمودار و بازه زمانی در مرحله طراحی بعدی تکمیل می‌شود."
-                                   TextWrapping="Wrap" MaxWidth="560" TextAlignment="Center" Foreground="#64748B" Margin="12"/>
-                    </StackPanel>
-                </Grid>
+            <TabItem Header="چارت البانک">
+                <Grid Background="White" Margin="0,12,0,0"/>
+            </TabItem>
+            <TabItem Header="چارت فراز">
+                <Grid Background="White" Margin="0,12,0,0"/>
             </TabItem>
             <TabItem Header="تنظیمات">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
