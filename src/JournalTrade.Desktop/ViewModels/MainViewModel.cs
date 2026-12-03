@@ -278,10 +278,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return price.ToString("F" + PriceDecimalPlaces, CultureInfo.InvariantCulture);
         }
     }
-    public string StopLossUsd => CalculateLiveLevelPnl(StopLossPrice);
-    public string TakeProfitUsd => CalculateLiveLevelPnl(TakeProfitPrice);
-    public string StopLossPercent => CalculateLiveLevelPercent(StopLossPrice);
-    public string TakeProfitPercent => CalculateLiveLevelPercent(TakeProfitPrice);
+    public string StopLossUsd => CalculateTargetPnl(StopLossPrice);
+    public string TakeProfitUsd => CalculateTargetPnl(TakeProfitPrice);
+    public string StopLossPercent => CalculateTargetPercent(StopLossPrice);
+    public string TakeProfitPercent => CalculateTargetPercent(TakeProfitPrice);
+    public string TakeProfitPotential => FormatUsdAndPercent(TakeProfitUsd, TakeProfitPercent);
+    public string StopLossPotential => FormatUsdAndPercent(StopLossUsd, StopLossPercent, true);
+    public string LivePnlWithPercent => FormatUsdAndPercent(TotalPnl, CalculateCapitalPercent(TotalPnl));
     public string TotalPnl => CalculateFormPnl();
     public string InitialRiskReward => CalculateRiskReward(EntryPrice);
     public string CurrentRiskReward => CalculateRiskReward(CurrentPrice);
@@ -337,6 +340,35 @@ public sealed class MainViewModel : INotifyPropertyChanged
         return pnl.ToString("0.####", CultureInfo.InvariantCulture);
     }
 
+    private string CalculateTargetPnl(string levelText)
+    {
+        if (!TryFormValue(EntryPrice, out var entry) || entry <= 0 ||
+            !TryFormValue(levelText, out var level) || level <= 0 ||
+            !TryFormValue(Volume, out var quantity) || quantity <= 0) return "";
+        return ((level - entry) * quantity * FormDirection).ToString("0.####", CultureInfo.InvariantCulture);
+    }
+
+    private string CalculateTargetPercent(string levelText)
+    {
+        var pnlText = CalculateTargetPnl(levelText);
+        return CalculateCapitalPercent(pnlText);
+    }
+
+    private string CalculateCapitalPercent(string pnlText)
+    {
+        if (!TryFormValue(pnlText, out var pnl) ||
+            !TryFormValue(MarginInput, out var capital) || capital <= 0) return "";
+        return (pnl / capital * 100m).ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatUsdAndPercent(string usdText, string percentText, bool absolutePercent = false)
+    {
+        if (string.IsNullOrWhiteSpace(usdText)) return "";
+        var percent = absolutePercent && decimal.TryParse(percentText, NumberStyles.Number,
+            CultureInfo.InvariantCulture, out var p) ? Math.Abs(p).ToString("0.##", CultureInfo.InvariantCulture) : percentText;
+        return string.IsNullOrWhiteSpace(percent) ? $"{usdText} $" : $"{usdText} $  |  {percent}%";
+    }
+
     private string CalculateLiveLevelPnl(string levelText)
     {
         if (!TryFormValue(CurrentPrice, out var market) || market <= 0 ||
@@ -380,6 +412,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(TakeProfitUsd));
         OnPropertyChanged(nameof(TakeProfitPercent));
         OnPropertyChanged(nameof(TotalPnl));
+        OnPropertyChanged(nameof(TakeProfitPotential));
+        OnPropertyChanged(nameof(StopLossPotential));
+        OnPropertyChanged(nameof(LivePnlWithPercent));
         OnPropertyChanged(nameof(InitialRiskReward));
         OnPropertyChanged(nameof(CurrentRiskReward));
         OnPropertyChanged(nameof(LiveRiskReward));
