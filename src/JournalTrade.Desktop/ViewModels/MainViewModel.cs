@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -235,7 +236,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             if (!File.Exists(_settingsFile)) return;
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_settingsFile));
-            if (settings?.FontPath is not { Length: > 0 } path || !File.Exists(path)) return;
+            var path = settings?.FontPath;
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
             Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 Application.Current.MainWindow.FontFamily = CreateFontFamily(path);
@@ -248,10 +250,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private static System.Windows.Media.FontFamily CreateFontFamily(string fontPath)
     {
-        var glyph = new System.Windows.Media.GlyphTypeface(new Uri(fontPath, UriKind.Absolute));
+        var glyph = new System.Windows.Media.GlyphTypeface(new Uri(Path.GetFullPath(fontPath)));
         var familyName = glyph.FamilyNames.Values.FirstOrDefault() ?? Path.GetFileNameWithoutExtension(fontPath);
         var directory = Path.GetDirectoryName(fontPath)!;
-        var baseUri = new Uri(directory + Path.DirectorySeparatorChar, UriKind.Absolute);
+        var baseUri = new Uri(Path.GetFullPath(directory) + Path.DirectorySeparatorChar);
         return new System.Windows.Media.FontFamily(baseUri, $"./#{familyName}");
     }
 
