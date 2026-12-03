@@ -249,10 +249,11 @@
                                                         <TextBlock Text="{Binding StopLossPrice, StringFormat='حد ضرر: {0:N5}'}" Foreground="#B91C1C"/>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                                        <TextBlock Text="{Binding UnrealizedPnl, StringFormat='سود/زیان شناور: {0:N2}' USD}" FontWeight="Bold" Foreground="#2563EB"/>
+                                                        <TextBlock Text="{Binding UnrealizedPnl, StringFormat='سود/زیان شناور ناخالص: {0:N2}' USD}" FontWeight="Bold" Foreground="#2563EB"/>
+                                                        <TextBlock Text="{Binding NetUnrealizedPnl, StringFormat='سود/زیان شناور خالص تخمینی: {0:N2}' USD}" FontWeight="SemiBold" Foreground="#2563EB" Margin="0,4,0,0"/>
                                                         <TextBlock Text="{Binding UnrealizedPnlPercent, StringFormat='بازده نسبت به مارجین: {0:N2}%'}" Foreground="#475569" Margin="0,4,0,0"/>
                                                         <TextBlock Text="{Binding PositionNotional, StringFormat='ارزش اسمی لحظه‌ای: {0:N2}'}" Foreground="#475569" Margin="0,4,0,0"/>
-                                                        <TextBlock Text="{Binding EstimatedInitialMargin, StringFormat='مارجین اولیه تخمینی: {0:N2}'}" Foreground="#475569" Margin="0,4,0,0"/>
+                                                        <TextBlock Text="{Binding EstimatedInitialMargin, StringFormat='مارجین موردنیاز فعلی تخمینی: {0:N2}'}" Foreground="#475569" Margin="0,4,0,0"/>
                                                         <TextBlock Text="{Binding CurrentRiskReward, StringFormat='ریسک به بازده لحظه‌ای: {0:N2}'}" Foreground="#475569" Margin="0,4,0,0"/>
                                                         <TextBlock Text="{Binding CurrentStopLossRisk, StringFormat='ریسک باقی‌مانده تا حد ضرر: {0:N2}'}" Foreground="#B91C1C" Margin="0,4,0,0"/>
                                                         <TextBlock Text="{Binding CurrentTakeProfitReward, StringFormat='فاصله سود تا حد هدف: {0:N2}'}" Foreground="#15803D" Margin="0,4,0,0"/>
@@ -483,10 +484,11 @@
                                     <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="0,8,0,12">
                                         <StackPanel>
                                             <TextBlock Text="نتیجه مالی" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
-                                            <TextBlock Text="{Binding SelectedTrade.UnrealizedPnl, StringFormat='سود/زیان شناور: {0:N4}'}" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding SelectedTrade.UnrealizedPnl, StringFormat='سود/زیان شناور ناخالص: {0:N4}'}" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding SelectedTrade.NetUnrealizedPnl, StringFormat='سود/زیان شناور خالص تخمینی پس از هزینه‌ها: {0:N4}'}" Margin="0,4" FontWeight="SemiBold"/>
                                             <TextBlock Text="{Binding SelectedTrade.UnrealizedPnlPercent, StringFormat='بازده شناور نسبت به مارجین: {0:N2}%'}" Margin="0,4"/>
                                             <TextBlock Text="{Binding SelectedTrade.PositionNotional, StringFormat='ارزش اسمی بر اساس قیمت لحظه‌ای: {0:N4}'}" Margin="0,4"/>
-                                            <TextBlock Text="{Binding SelectedTrade.EstimatedInitialMargin, StringFormat='مارجین اولیه تخمینی بر اساس قیمت لحظه‌ای: {0:N4}'}" Margin="0,4"/>
+                                            <TextBlock Text="{Binding SelectedTrade.EstimatedInitialMargin, StringFormat='مارجین موردنیاز فعلی بر اساس قیمت لحظه‌ای: {0:N4}'}" Margin="0,4"/>
                                             <TextBlock Text="{Binding SelectedTrade.RealizedPnl, StringFormat='سود/زیان تحقق‌یافته ناخالص: {0:N4}'}" Margin="0,4"/>
                                             <TextBlock Text="{Binding SelectedTrade.NetRealizedPnl, StringFormat='سود/زیان تحقق‌یافته خالص: {0:N4}'}" Margin="0,4"/>
                                             <TextBlock Text="{Binding SelectedTrade.EntryFee, StringFormat='کارمزد ورود: {0:N4}'}" Margin="0,4"/>
