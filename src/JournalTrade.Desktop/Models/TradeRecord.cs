@@ -87,6 +87,32 @@ public sealed class TradeRecord : INotifyPropertyChanged
     public decimal? TakeProfitPnl =>
         TakeProfitReward;
 
+    // Live risk/reward distances are measured from the latest valid market price.
+    public decimal? CurrentStopLossRisk
+    {
+        get
+        {
+            if (CurrentPrice <= 0 || Quantity <= 0 || StopLossPrice <= 0) return null;
+            var validStop = Side == "فروش" ? StopLossPrice > CurrentPrice : StopLossPrice < CurrentPrice;
+            return validStop ? Math.Abs(CurrentPrice - StopLossPrice) * Quantity : null;
+        }
+    }
+
+    public decimal? CurrentTakeProfitReward
+    {
+        get
+        {
+            if (CurrentPrice <= 0 || Quantity <= 0 || TakeProfitPrice <= 0) return null;
+            var validTarget = Side == "فروش" ? TakeProfitPrice < CurrentPrice : TakeProfitPrice > CurrentPrice;
+            return validTarget ? Math.Abs(TakeProfitPrice - CurrentPrice) * Quantity : null;
+        }
+    }
+
+    public decimal? CurrentRiskReward =>
+        CurrentStopLossRisk is > 0 && CurrentTakeProfitReward.HasValue
+            ? CurrentTakeProfitReward.Value / CurrentStopLossRisk.Value
+            : null;
+
     public DateTime PriceUpdatedAt
     {
         get => _priceUpdatedAt;
@@ -128,6 +154,9 @@ public sealed class TradeRecord : INotifyPropertyChanged
         OnPropertyChanged(nameof(InitialRiskReward));
         OnPropertyChanged(nameof(StopLossPnl));
         OnPropertyChanged(nameof(TakeProfitPnl));
+        OnPropertyChanged(nameof(CurrentStopLossRisk));
+        OnPropertyChanged(nameof(CurrentTakeProfitReward));
+        OnPropertyChanged(nameof(CurrentRiskReward));
     }
 
     public void Close(decimal exitPrice, DateTime closedAt, string reason)
