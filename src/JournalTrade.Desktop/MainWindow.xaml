@@ -460,7 +460,7 @@
             </TabItem>
             <TabItem Header="تنظیمات">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Background="White" Margin="0,12,0,0" Padding="22">
+                    <StackPanel Background="White" Margin="0,12,0,0" Margin="22">
                         <TextBlock Text="تنظیمات برنامه" FontSize="22" FontWeight="Bold" Foreground="#172554" Margin="0,0,0,16"/>
                         <TextBlock Text="فونت نوشته‌های برنامه" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
                         <TextBlock Text="فایل فونت TTF یا OTF دلخواه را انتخاب کنید. فونت در پوشه داده‌های برنامه نگهداری می‌شود."
