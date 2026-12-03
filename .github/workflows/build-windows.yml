@@ -2,7 +2,7 @@ name: Build Windows Installer
 on:
   workflow_dispatch:
   push:
-    branches: [ feature/windows-market-monitor, feature/dashboard-expansion, feature/trading-workflow-settings, feature/new-trade-panel-and-charts ]
+    branches: [ main, feature/windows-market-monitor, feature/dashboard-expansion, feature/trading-workflow-settings, feature/new-trade-panel-and-charts ]
     paths:
       - 'src/**'
       - 'installer/**'
