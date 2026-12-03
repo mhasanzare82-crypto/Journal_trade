@@ -26,40 +26,67 @@
         <TabControl Grid.Row="1" FontSize="14" Padding="8,5"
                     Background="Transparent" BorderBrush="#D7E0EC">
             <TabItem Header="داشبورد">
-                <Grid Margin="0,12,0,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Border Grid.Row="0" Background="White" CornerRadius="10"
-                            Padding="12" Margin="0,0,0,12">
-                        <DockPanel>
-                            <TextBlock Text="جست‌وجو:" VerticalAlignment="Center"
-                                       Margin="0,0,8,0" Foreground="#475569"/>
-                            <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
-                                     Height="32" Padding="8,5" BorderBrush="#CBD5E1"
-                                     VerticalContentAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-                    <DataGrid Grid.Row="1" ItemsSource="{Binding FilteredQuotes}"
-                              AutoGenerateColumns="False" IsReadOnly="True"
-                              CanUserAddRows="False" HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal" Background="White"
-                              BorderBrush="#E2E8F0" RowHeight="42"
-                              ColumnHeaderHeight="42" FontSize="13">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="نماد" Binding="{Binding Symbol}" Width="1.2*"/>
-                            <DataGridTextColumn Header="توضیحات" Binding="{Binding Description}" Width="2*"/>
-                            <DataGridTextColumn Header="منبع" Binding="{Binding Source}" Width="*"/>
-                            <DataGridTextColumn Header="قیمت" Binding="{Binding Price, StringFormat=N8}" Width="1.4*"/>
-                            <DataGridTextColumn Header="واحد" Binding="{Binding Currency}" Width="*"/>
-                            <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="1.5*"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                    <TextBlock Grid.Row="2" Text="{Binding Status}" Foreground="#475569"
-                               Margin="2,12,2,0" FontSize="12"/>
-                </Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,12,0,12">
+                        <TextBlock Text="اهداف عملکردی" FontSize="22" FontWeight="Bold"
+                                   Foreground="#172554" Margin="0,0,0,14"/>
+                        <UniformGrid Columns="3" Margin="0,0,0,18">
+                            <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,8,0"
+                                    BorderBrush="#E2E8F0" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="اهداف روزانه" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+                                    <TextBlock Text="اهداف و عملکرد امروز" FontSize="12" Foreground="#64748B" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="White" CornerRadius="10" Padding="16" Margin="4,0"
+                                    BorderBrush="#E2E8F0" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="اهداف هفتگی" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+                                    <TextBlock Text="اهداف و عملکرد این هفته" FontSize="12" Foreground="#64748B" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="White" CornerRadius="10" Padding="16" Margin="8,0,0,0"
+                                    BorderBrush="#E2E8F0" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="اهداف ماهانه" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+                                    <TextBlock Text="اهداف و عملکرد این ماه" FontSize="12" Foreground="#64748B" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <Border Background="White" CornerRadius="10" Padding="14"
+                                BorderBrush="#E2E8F0" BorderThickness="1" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="قیمت‌های بازار" FontSize="18" FontWeight="Bold"
+                                           Foreground="#172554" Margin="0,0,0,12"/>
+                                <Border Background="#F8FAFC" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <TextBlock Text="جست‌وجو:" VerticalAlignment="Center"
+                                                   Margin="0,0,8,0" Foreground="#475569"/>
+                                        <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                                                 Height="32" Padding="8,5" BorderBrush="#CBD5E1"
+                                                 VerticalContentAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+                                <DataGrid ItemsSource="{Binding FilteredQuotes}" AutoGenerateColumns="False"
+                                          IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column"
+                                          GridLinesVisibility="Horizontal" Background="White"
+                                          BorderBrush="#E2E8F0" RowHeight="42" ColumnHeaderHeight="42"
+                                          FontSize="13" MinHeight="220">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="نماد" Binding="{Binding Symbol}" Width="1.2*"/>
+                                        <DataGridTextColumn Header="توضیحات" Binding="{Binding Description}" Width="2*"/>
+                                        <DataGridTextColumn Header="منبع" Binding="{Binding Source}" Width="*"/>
+                                        <DataGridTextColumn Header="قیمت" Binding="{Binding Price, StringFormat=N8}" Width="1.4*"/>
+                                        <DataGridTextColumn Header="واحد" Binding="{Binding Currency}" Width="*"/>
+                                        <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="1.5*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Text="{Binding Status}" Foreground="#475569"
+                                           Margin="2,10,2,0" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
             <TabItem Header="بخش دوم">
                 <Grid Background="White" Margin="0,12,0,0">
