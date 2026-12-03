@@ -63,27 +63,27 @@ function reward(t,p=num(t.entryPrice)){const x=num(t.takeProfitPrice);if(!x||!p)
 function ratio(t,p=num(t.entryPrice)){const a=risk(t,p),b=reward(t,p);return a>0&&b!==null?b/a:null}
 function payload(x){if(Array.isArray(x))return x;for(const k of ["items","data","ticks","results"])if(Array.isArray(x?.[k]))return x[k];if(x?.symbol)return [x];return x&&typeof x==="object"?Object.values(x).filter(y=>y&&typeof y==="object"&&y.symbol):[]}
 function biquoteRows(x){if(Array.isArray(x))return x;for(const k of ["items","ticks","results"])if(Array.isArray(x?.[k]))return x[k];if(Array.isArray(x?.data))return x.data;const source=x?.data&&typeof x.data==="object"?x.data:x;if(source&&typeof source==="object"){if(source.symbol)return [source];return Object.entries(source).filter(([,v])=>v&&typeof v==="object").map(([key,value])=>({...value,symbol:value.symbol||value.name||key}))}return []}
-function lbankTimestampNs(){return (BigInt(Date.now())*1000000n).toString()}
 function lbankList(response){const data=response&&response.data;if(Array.isArray(data))return data;if(Array.isArray(data?.list))return data.list;if(Array.isArray(response?.list))return response.list;return []}
-async function lbank(path,body){const r=await fetch("https://openapi.lbank.com"+path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","ex-timestamp":lbankTimestampNs()},body:JSON.stringify(body)});if(!r.ok)throw Error("LBank HTTP "+r.status);let j;try{j=await r.json()}catch{throw Error("پاسخ LBank فرمت JSON معتبر ندارد")}if(j.code!==undefined&&String(j.code)!=="200")throw Error("LBank: "+(j.message||j.msg||("کد خطا "+j.code)));if(!j.data)throw Error("پاسخ LBank فاقد داده بازار است");return j}
+async function lbank(path,body){const r=await fetch("https://openapi.lbank.com"+path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw Error("LBank HTTP "+r.status);let j;try{j=await r.json()}catch{throw Error("پاسخ LBank فرمت JSON معتبر ندارد")}if(j.code!==undefined&&String(j.code)!=="200")throw Error("LBank: "+(j.message||j.msg||("کد خطا "+j.code)));if(!j.data)throw Error("پاسخ LBank فاقد داده بازار است");return j}
 async function getLbank(){
- const symbolsResponse=await lbank("/api/v3/market/symbols",{category:"linear"});
- const instruments=lbankList(symbolsResponse);
- if(!instruments.length)throw Error("فهرست قراردادهای LBank خالی است");
- const active=instruments.filter(x=>x&&x.symbol&&(String(x.status||"online").toLowerCase()==="online"||Number(x.state)===1));
- S.lbankMeta=new Map(active.map(x=>[norm(x.symbol),x]));
- S.lbankSymbols=active.map(x=>String(x.symbol));
+ // دریافت قیمت مستقل از فهرست نمادها انجام می‌شود؛ خرابی endpoint نمادها نباید کل بازار را متوقف کند.
  const tickersResponse=await lbank("/api/v3/market/tickers-full",{category:"linear"});
  const tickers=lbankList(tickersResponse);
- if(!tickers.length)throw Error("فهرست قیمت‌های اولیه LBank خالی است");
- return tickers.map(x=>{
-  const symbol=x.s||x.symbol,m=S.lbankMeta.get(norm(symbol));
-  if(!symbol||!m)return null;
+ if(!tickers.length)throw Error("LBank پاسخ قیمت بازار را خالی برگرداند");
+ const quotes=tickers.map(x=>{
+  const symbol=String(x.s||x.symbol||"").trim();
+  if(!symbol)return null;
+  const key=norm(symbol),oldMeta=S.lbankMeta.get(key)||{};
+  const meta={...oldMeta,symbol,baseCoin:oldMeta.baseCoin||symbol.replace(/USDT$/i,""),quoteCoin:oldMeta.quoteCoin||"USDT"};
+  S.lbankMeta.set(key,meta);
   const last=num(x.c??x.lastPrice),mark=num(x.m??x.markPrice),price=last>0?last:mark;
   if(!(price>0))return null;
   const timestamp=num(x.t??x.ts);
-  return {symbol,description:m.symbolName||symbol+" Perpetual",source:"LBank Perpetual",price,priceKind:last>0?"Last Price":"Mark Price",currency:m.quoteCoin||"USDT",updatedAt:timestamp>0?new Date(timestamp).toISOString():now(),receivedAt:now(),status:"Live"};
+  return {symbol,description:meta.symbolName||symbol+" Perpetual",source:"LBank Perpetual",price,priceKind:last>0?"Last Price":"Mark Price",currency:meta.quoteCoin||"USDT",updatedAt:timestamp>0?new Date(timestamp).toISOString():now(),receivedAt:now(),status:"Live"};
  }).filter(Boolean);
+ if(!quotes.length)throw Error("LBank دریافت شد، اما هیچ قیمت معتبر و مثبتی در پاسخ نبود");
+ S.lbankSymbols=quotes.map(x=>x.symbol);
+ return quotes;
 }
 function updateLbankQuote(data){
  const rows=Array.isArray(data)?data:[data];
@@ -228,7 +228,7 @@ function bind(){document.querySelectorAll(".nav button").forEach(b=>b.onclick=()
 const LBANK_API="https://openapi.lbank.com";
 let lbankSymbols=[],lbankSelected="",lbankChartResize=null;
 function lbankRows(payload){if(Array.isArray(payload))return payload;if(payload&&Array.isArray(payload.data))return payload.data;if(payload&&Array.isArray(payload.data?.list))return payload.data.list;if(payload&&Array.isArray(payload.list))return payload.list;return []}
-async function lbankPost(path,body){const res=await fetch(LBANK_API+path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","ex-timestamp":lbankTimestampNs()},body:JSON.stringify(body)});if(!res.ok)throw Error("LBank HTTP "+res.status);const json=await res.json();if(json.code!==undefined&&String(json.code)!=="200")throw Error(json.message||json.msg||"پاسخ نامعتبر LBank (code: "+json.code+")");return json}
+async function lbankPost(path,body){const res=await fetch(LBANK_API+path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});if(!res.ok)throw Error("LBank HTTP "+res.status);const json=await res.json();if(json.code!==undefined&&String(json.code)!=="200")throw Error(json.message||json.msg||"پاسخ نامعتبر LBank (code: "+json.code+")");return json}
 function lbankSymbolCode(s){return String(s||"").replace(/[_-]/g,"").toUpperCase()}
 function lbankRenderSymbols(){const q=norm($("lbankSymbolSearch").value),rows=lbankSymbols.filter(x=>{const s=String(x.symbol||"");return !q||norm(s).includes(q)||norm(x.baseCoin||"").includes(q)||norm(x.quoteCoin||"").includes(q)}).slice(0,60);$("lbankSymbolResults").innerHTML=rows.map(x=>{const s=String(x.symbol||"");return "<button type='button' class='lbank-symbol-button "+(s===lbankSelected?"active":"")+"' data-lbank-symbol='"+esc(s)+"'><b>"+esc(lbankSymbolCode(s))+"</b><small>"+esc((x.baseCoin||"")+" / "+(x.quoteCoin||"")+" · "+(x.category||$("lbankCategory").value))+"</small></button>"}).join("")||"<div class='empty muted'>نمادی با این عبارت پیدا نشد.</div>";$("lbankSymbolResults").querySelectorAll("[data-lbank-symbol]").forEach(b=>b.onclick=()=>lbankSelectSymbol(b.dataset.lbankSymbol))}
 async function lbankLoadSymbols(){const cat=$("lbankCategory").value;$("lbankChartStatus").textContent="در حال دریافت فهرست نمادها از LBank…";$("lbankSymbolResults").innerHTML="<div class='empty'>در حال دریافت نمادها…</div>";try{const data=lbankRows(await lbankPost("/api/v3/market/symbols",{category:cat}));lbankSymbols=data.filter(x=>x&&x.symbol&&(x.status===undefined||String(x.status).toLowerCase()==="online")&&(x.state===undefined||Number(x.state)===1));lbankSymbols.sort((a,b)=>String(a.symbol).localeCompare(String(b.symbol)));lbankRenderSymbols();$("lbankChartStatus").textContent=lbankSymbols.length+" نماد فعال از LBank دریافت شد."}catch(e){$("lbankChartStatus").textContent="دریافت نمادها ناموفق بود: "+e.message;$("lbankSymbolResults").innerHTML="<div class='empty'>ارتباط با API عمومی LBank برقرار نشد. ممکن است محدودیت شبکه یا CORS وجود داشته باشد.</div>"}}
